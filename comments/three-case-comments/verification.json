@@ -1,0 +1,77 @@
+{
+  "integrity": "ok",
+  "videos": 26,
+  "groups": 8,
+  "unfinished": 0,
+  "unknownVideos": 0,
+  "missingParents": 0,
+  "missingTimes": 0,
+  "missingBodies": 21,
+  "byGroup": [
+    {
+      "case_code": "GF",
+      "stage_code": "A",
+      "videos": 4,
+      "total": 4097,
+      "top_level": 2965,
+      "replies": 1132
+    },
+    {
+      "case_code": "GF",
+      "stage_code": "B",
+      "videos": 3,
+      "total": 28305,
+      "top_level": 18077,
+      "replies": 10228
+    },
+    {
+      "case_code": "IZ",
+      "stage_code": "A",
+      "videos": 2,
+      "total": 120,
+      "top_level": 74,
+      "replies": 46
+    },
+    {
+      "case_code": "IZ",
+      "stage_code": "B",
+      "videos": 3,
+      "total": 548,
+      "top_level": 370,
+      "replies": 178
+    },
+    {
+      "case_code": "JL",
+      "stage_code": "A",
+      "videos": 6,
+      "total": 19950,
+      "top_level": 13775,
+      "replies": 6175
+    },
+    {
+      "case_code": "JL",
+      "stage_code": "B",
+      "videos": 4,
+      "total": 32253,
+      "top_level": 20655,
+      "replies": 11598
+    },
+    {
+      "case_code": "NW",
+      "stage_code": "A",
+      "videos": 2,
+      "total": 151,
+      "top_level": 71,
+      "replies": 80
+    },
+    {
+      "case_code": "NW",
+      "stage_code": "B",
+      "videos": 2,
+      "total": 508,
+      "top_level": 236,
+      "replies": 272
+    }
+  ],
+  "exported": 85932
+}
