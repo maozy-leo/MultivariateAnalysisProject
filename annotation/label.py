@@ -13,7 +13,7 @@ from dotenv import dotenv_values
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-DATABASE = ROOT / "comments/comments.sqlite"
+DATABASE = ROOT / "data/comments/comments.sqlite"
 BOOK = json.loads((HERE / "codebook.json").read_text())
 PROMPT = (HERE / "prompt.txt").read_text().replace("{book}", json.dumps(BOOK, ensure_ascii=False))
 Record = dict[str, Any]
