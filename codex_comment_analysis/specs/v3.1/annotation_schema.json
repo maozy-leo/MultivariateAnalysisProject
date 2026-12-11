@@ -1,0 +1,854 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Comment Coding v3.1 — one anonymous comment result",
+  "description": "JSONL uses one object per line. IDs and verbatim evidence require separate checks against input. No case metadata, extra labels or intensity scores. Technical failure is separate from semantic null.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "codebook_version",
+    "technical_status",
+    "labels",
+    "evidence",
+    "ambiguities",
+    "needs_review",
+    "technical_error"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/nonblank"
+    },
+    "codebook_version": {
+      "const": "3.1"
+    },
+    "technical_status": {
+      "enum": [
+        "success",
+        "failure"
+      ]
+    },
+    "labels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "care",
+        "victim_scrutiny",
+        "justice",
+        "identity",
+        "attention",
+        "mobilization",
+        "politics",
+        "safety",
+        "anger"
+      ],
+      "properties": {
+        "care": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "enum": [
+            0,
+            1,
+            null
+          ]
+        },
+        "victim_scrutiny": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "enum": [
+            0,
+            1,
+            null
+          ],
+          "description": "责任审视过程；作者主动提出后自行排除仍为1；纯转述反驳他人归责为0。"
+        },
+        "justice": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "enum": [
+            0,
+            1,
+            null
+          ]
+        },
+        "identity": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "enum": [
+            0,
+            1,
+            null
+          ],
+          "description": "群体身份、歧视与群体关系，涵盖种族、族裔、国籍、宗教及移民/难民身份；不要求歧视存在。"
+        },
+        "attention": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "enum": [
+            0,
+            1,
+            null
+          ]
+        },
+        "mobilization": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "enum": [
+            0,
+            1,
+            null
+          ],
+          "description": "集体行动与社会动员，含明确线上联署、集体募款及集体报复；单纯个人行为不自动纳入。"
+        },
+        "politics": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "enum": [
+            0,
+            1,
+            null
+          ]
+        },
+        "safety": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "enum": [
+            0,
+            1,
+            null
+          ]
+        },
+        "anger": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "enum": [
+            0,
+            1,
+            null
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "care": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonblank"
+          }
+        },
+        "victim_scrutiny": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonblank"
+          }
+        },
+        "justice": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonblank"
+          }
+        },
+        "identity": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonblank"
+          }
+        },
+        "attention": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonblank"
+          }
+        },
+        "mobilization": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonblank"
+          }
+        },
+        "politics": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonblank"
+          }
+        },
+        "safety": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonblank"
+          }
+        },
+        "anger": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonblank"
+          }
+        }
+      }
+    },
+    "ambiguities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "care": {
+          "$ref": "#/$defs/ambiguity"
+        },
+        "victim_scrutiny": {
+          "$ref": "#/$defs/ambiguity"
+        },
+        "justice": {
+          "$ref": "#/$defs/ambiguity"
+        },
+        "identity": {
+          "$ref": "#/$defs/ambiguity"
+        },
+        "attention": {
+          "$ref": "#/$defs/ambiguity"
+        },
+        "mobilization": {
+          "$ref": "#/$defs/ambiguity"
+        },
+        "politics": {
+          "$ref": "#/$defs/ambiguity"
+        },
+        "safety": {
+          "$ref": "#/$defs/ambiguity"
+        },
+        "anger": {
+          "$ref": "#/$defs/ambiguity"
+        }
+      }
+    },
+    "needs_review": {
+      "type": "boolean"
+    },
+    "technical_error": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "$defs": {
+    "nonblank": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "ambiguity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reason_code",
+        "explanation"
+      ],
+      "properties": {
+        "reason_code": {
+          "enum": [
+            "referent_unclear",
+            "sarcasm_unclear",
+            "missing_context",
+            "quotation_scope",
+            "language_unclear",
+            "semantic_boundary",
+            "other"
+          ]
+        },
+        "explanation": {
+          "$ref": "#/$defs/nonblank"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "technical_status": {
+            "const": "success"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "technical_error": {
+            "type": "null"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "labels": {
+                  "properties": {
+                    "care": {
+                      "const": 1
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "required": [
+                    "care"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "labels": {
+                  "properties": {
+                    "care": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "ambiguities": {
+                  "required": [
+                    "care"
+                  ]
+                },
+                "needs_review": {
+                  "const": true
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "labels": {
+                  "properties": {
+                    "victim_scrutiny": {
+                      "const": 1
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "required": [
+                    "victim_scrutiny"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "labels": {
+                  "properties": {
+                    "victim_scrutiny": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "ambiguities": {
+                  "required": [
+                    "victim_scrutiny"
+                  ]
+                },
+                "needs_review": {
+                  "const": true
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "labels": {
+                  "properties": {
+                    "justice": {
+                      "const": 1
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "required": [
+                    "justice"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "labels": {
+                  "properties": {
+                    "justice": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "ambiguities": {
+                  "required": [
+                    "justice"
+                  ]
+                },
+                "needs_review": {
+                  "const": true
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "labels": {
+                  "properties": {
+                    "identity": {
+                      "const": 1
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "required": [
+                    "identity"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "labels": {
+                  "properties": {
+                    "identity": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "ambiguities": {
+                  "required": [
+                    "identity"
+                  ]
+                },
+                "needs_review": {
+                  "const": true
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "labels": {
+                  "properties": {
+                    "attention": {
+                      "const": 1
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "required": [
+                    "attention"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "labels": {
+                  "properties": {
+                    "attention": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "ambiguities": {
+                  "required": [
+                    "attention"
+                  ]
+                },
+                "needs_review": {
+                  "const": true
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "labels": {
+                  "properties": {
+                    "mobilization": {
+                      "const": 1
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "required": [
+                    "mobilization"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "labels": {
+                  "properties": {
+                    "mobilization": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "ambiguities": {
+                  "required": [
+                    "mobilization"
+                  ]
+                },
+                "needs_review": {
+                  "const": true
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "labels": {
+                  "properties": {
+                    "politics": {
+                      "const": 1
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "required": [
+                    "politics"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "labels": {
+                  "properties": {
+                    "politics": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "ambiguities": {
+                  "required": [
+                    "politics"
+                  ]
+                },
+                "needs_review": {
+                  "const": true
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "labels": {
+                  "properties": {
+                    "safety": {
+                      "const": 1
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "required": [
+                    "safety"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "labels": {
+                  "properties": {
+                    "safety": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "ambiguities": {
+                  "required": [
+                    "safety"
+                  ]
+                },
+                "needs_review": {
+                  "const": true
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "labels": {
+                  "properties": {
+                    "anger": {
+                      "const": 1
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "required": [
+                    "anger"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "labels": {
+                  "properties": {
+                    "anger": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "ambiguities": {
+                  "required": [
+                    "anger"
+                  ]
+                },
+                "needs_review": {
+                  "const": true
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "ambiguities": {
+                  "minProperties": 1
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "needs_review": {
+                  "const": true
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "labels": {
+                  "properties": {
+                    "care": {
+                      "type": "integer"
+                    },
+                    "victim_scrutiny": {
+                      "type": "integer"
+                    },
+                    "justice": {
+                      "type": "integer"
+                    },
+                    "identity": {
+                      "type": "integer"
+                    },
+                    "attention": {
+                      "type": "integer"
+                    },
+                    "mobilization": {
+                      "type": "integer"
+                    },
+                    "politics": {
+                      "type": "integer"
+                    },
+                    "safety": {
+                      "type": "integer"
+                    },
+                    "anger": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "ambiguities": {
+                  "maxProperties": 0
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "needs_review": {
+                  "const": false
+                }
+              }
+            }
+          }
+        ]
+      },
+      "else": {
+        "properties": {
+          "labels": {
+            "properties": {
+              "care": {
+                "type": "null"
+              },
+              "victim_scrutiny": {
+                "type": "null"
+              },
+              "justice": {
+                "type": "null"
+              },
+              "identity": {
+                "type": "null"
+              },
+              "attention": {
+                "type": "null"
+              },
+              "mobilization": {
+                "type": "null"
+              },
+              "politics": {
+                "type": "null"
+              },
+              "safety": {
+                "type": "null"
+              },
+              "anger": {
+                "type": "null"
+              }
+            }
+          },
+          "evidence": {
+            "maxProperties": 0
+          },
+          "ambiguities": {
+            "maxProperties": 0
+          },
+          "needs_review": {
+            "const": true
+          },
+          "technical_error": {
+            "$ref": "#/$defs/nonblank"
+          }
+        }
+      }
+    }
+  ]
+}

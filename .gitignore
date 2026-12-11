@@ -5,3 +5,9 @@ __pycache__/
 .DS_Store
 *.sqlite-shm
 *.sqlite-wal
+
+# Local credentials; example templates may be reviewed and tracked explicitly.
+.env.*
+!.env.example
+.venv/
+.pytest_cache/

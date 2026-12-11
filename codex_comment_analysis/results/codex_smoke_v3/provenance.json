@@ -1,0 +1,67 @@
+{
+  "codebook_version": "3.1",
+  "sample_count": 1002,
+  "case_sizes": {
+    "JL": 500,
+    "MG": 200,
+    "IZ": 180,
+    "NW": 122
+  },
+  "video_sizes": {
+    "JL": 10,
+    "IZ": 5,
+    "NW": 4,
+    "MG": 4
+  },
+  "shared_complete_n": 794,
+  "input_sha256": {
+    "codebook.md": "043c00a741e37affad2ce644111155cf3915651a54f3a769d63be9b39e70d68e",
+    "annotation_prompt.md": "8f27ed5162cd3fcfe0a1d64a7ee5732eb11b0ece7a3b8117841173e0e1fdf178",
+    "annotation_schema.json": "0e487160e266f0b8577fcd89f50758c49a5ff0614745f8794cdb4dee5189c588",
+    "boundary_examples.md": "6e8e1debd5266c27351732e781b2b56538ded931aa045334b94cb0cc4f85e8cf",
+    "anonymous_comments.jsonl": "7c5f18ba2ab1e2c632dea842fcb714985da3e56946c554382193a02f32b1dccb",
+    "batch_manifest.json": "4df1ac4860254014cce13c46f1556a9eaab7439b5f736a482e61b0570256c6d5"
+  },
+  "models": {
+    "round1": {
+      "model_identity": "Codex (GPT-6 family, per session instructions)",
+      "exact_model_version": "unknown",
+      "temperature": "unknown",
+      "independence": "self_reported_new_chat"
+    },
+    "round2": {
+      "model_identity": "GPT-6",
+      "exact_model_version": "unknown",
+      "temperature": "unknown",
+      "independence": "self_reported_new_chat"
+    }
+  },
+  "scope": "Aggregate tables/figures only; no raw comments, per-comment labels, mappings or manual review. Manually review report prose before staging.",
+  "sha256": {
+    "INTERPRETATION.md": "860f660aa895d085ba55ede32bcf956c071dc1d7e156fffe6e9d05c32d127b50",
+    "REPORT.md": "3501d7a807d1693821f97b1a31473768264908f34de1cda4ec5b0a16ecac52b4",
+    "figures/case_difference_repeat_range.png": "0dfd4796e142b9ad9e09560b5f3fbc895d8bebd5b13c035bdf773ed2bccb2ea8",
+    "figures/case_prevalence_mean.png": "12428832ccceacd8314e5f02b92cd21aa09de4ff78bacd8a1a099a353e1f1d6b",
+    "figures/case_prevalence_video_equal_mean.png": "6b75b735f7112a9c665e75f4eacda8c18ec129c01afb4f84341d74254e600809",
+    "figures/comment_covariance_paired_scores.png": "a5b72a613cac77aecd5785eab78e481f9ef408137deecf052471ac06a3fc1c4b",
+    "figures/r1_video_features.png": "6c04c747bfc54aaec1289aea42efebf0904d606245c55d6b9a8a53f1a80b98f8",
+    "figures/r2_video_features.png": "970789e811f6ca9a859773c2735e050c86a6636212aabfe5a1fb8bb649423389",
+    "figures/stability_kappa.png": "c775a684e5b27989219ede9e331f9d9586745374121e08a9a06484d3c90db772",
+    "figures/stability_positive_agreement.png": "0ad7eecadbd5c43c9ec5c4ddeaf6acf6ac566247393db6a1f34cd986f4ebad09",
+    "figures/video_correlation_paired_scores.png": "4442372276cce492b53d3b3856edfff4cfecef2d3c63347b495b4ebd8cea51ab",
+    "figures/video_covariance_paired_scores.png": "0393c15ca582b33762a22bce840445c35b8b0e682540c9879d1e94ccfabc9a75",
+    "tables/case_contrasts_across_rounds.csv": "5d39864b8b12c078f41491f4de65f3aa5758eb2c72557f9a39cea7a946183609",
+    "tables/case_within_between_repeat_comparison.csv": "89bf8da1a34d15225af5a1d5708189386e0818ef2e24623e4d79f4b43324fb88",
+    "tables/comment_covariance_reference_variance.csv": "87029e5ce5880a634d35202754df92576f0d4acf9a586a2dcad1fb7e2345e962",
+    "tables/label_stability.csv": "b342137dd6c08ed4e0670cd69e063fc459350e54a4f858ec26c7c24e36a70d55",
+    "tables/label_summary.csv": "04740b83a000f55163a9ceed7ae73920e2ab9802958174703153fb95ce9bba75",
+    "tables/matrix_diagnostics.csv": "381b5b83edfae76a0c3fe8c2a4523977dd56b66aa6ce8d047077dbb843ec3a9c",
+    "tables/matrix_round_change.csv": "ea68257de22ab7ec1d0f527ceac79e43b0ba74f35a2bc0dcdf863df1d5cf871d",
+    "tables/r1_video_features.csv": "2a5154d1717b018daef5d34ba269dda4206b0bc55518df090236f3d59a326022",
+    "tables/r2_video_features.csv": "48da277c4b1ff8686b321f7c36a7d8962dcddc437706b2aa0bbb220501454a55",
+    "tables/video_covariance_reference_variance.csv": "32c4bb43ffa4fe0e5c1f538135fcfce9bc41c0d6d2f623d9f54a844f75b6b6eb",
+    "tables/video_pooled_within_case_diagnostics.csv": "28e04a0d38731a2deb799629508ca2a1200f985f6b87d9f5fc6aeb2ddd21f046"
+  },
+  "experiment_source_commit": "c7cdea0ccde9d5dfb8971628b7633b34732d7e8d",
+  "code_base_commit": "ca69c4af7edce2a9175e4fb1417f1bff2f9962f5"
+}

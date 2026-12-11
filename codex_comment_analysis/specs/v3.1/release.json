@@ -1,0 +1,22 @@
+{
+  "version": "3.1",
+  "status": "frozen",
+  "date": "2026-12-11",
+  "feature_order": [
+    "care",
+    "victim_scrutiny",
+    "justice",
+    "identity",
+    "attention",
+    "mobilization",
+    "politics",
+    "safety",
+    "anger"
+  ],
+  "sha256": {
+    "annotation_prompt.md": "8f27ed5162cd3fcfe0a1d64a7ee5732eb11b0ece7a3b8117841173e0e1fdf178",
+    "annotation_schema.json": "0e487160e266f0b8577fcd89f50758c49a5ff0614745f8794cdb4dee5189c588",
+    "boundary_examples.md": "6e8e1debd5266c27351732e781b2b56538ded931aa045334b94cb0cc4f85e8cf",
+    "codebook.md": "043c00a741e37affad2ce644111155cf3915651a54f3a769d63be9b39e70d68e"
+  }
+}

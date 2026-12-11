@@ -1,0 +1,9 @@
+# Local datasets, anonymous packages, mappings, labels, human review and test runs.
+/work/
+/private_mapping/
+/annotation_package/
+/annotations/
+/.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
