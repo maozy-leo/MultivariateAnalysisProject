@@ -1,0 +1,9 @@
+# Recorded experiment environment; this is not a cross-platform lockfile.
+numpy==2.3.5
+pandas==2.3.3
+matplotlib==3.10.6
+scikit-learn==1.7.2
+scipy==1.16.3
+jsonschema==4.25.0
+langdetect==1.0.9
+Markdown==3.8

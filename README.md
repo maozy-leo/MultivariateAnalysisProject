@@ -32,3 +32,9 @@ with np.load("data/results/full/round1.npz", allow_pickle=False) as labels:
 [原始批次压缩包](data/results/full/batches.tar.gz)包含全部 2,835 个批次 JSON，在目标目录运行 `tar -xzf /path/to/batches.tar.gz` 可还原 `batches/`。分层抽样及双轮标注工具另见[标注工具说明](annotation/README.md)。
 
 依赖见 [requirements.txt](requirements.txt)。本地 pilot/ 用于保存历次实验和探索性分析，Git 忽略该目录。正式标注的提示词、变量定义和执行入口均在 annotation/。
+
+## 可复现的重复编码实验
+
+[codex_comment_analysis/](codex_comment_analysis/README.md)按功能提供只读数据审计、固定种子抽样与语言核查、匿名包、独立会话续跑校验、重复一致性和多元描述分析，并保留四案Codex Smoke Test的[公开汇总](codex_comment_analysis/results/codex_smoke_v3/REPORT.md)。LLM独立编码及人工复核仍需实际执行，不是全自动流程。
+
+该实验使用单独冻结的v3.1九维规范，与`annotation/`中的词典范围不完全相同；比较Codex与DeepSeek前需对齐版本、样本和上下文。它不替换现有标注工具或全量数据。原文、私有映射、逐条标注和运行缓存只保存在被忽略的本地工作目录。
