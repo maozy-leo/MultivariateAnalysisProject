@@ -5,7 +5,6 @@ const { promisify } = require('node:util');
 const run = promisify(require('node:child_process').execFile);
 const delay = promisify(setTimeout);
 process.chdir(__dirname);
-if(fs.existsSync('complete.json'))process.exit(0);
 const db = new DatabaseSync('comments.sqlite');
 db.exec(`PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS comments(video_id TEXT, comment_id TEXT PRIMARY KEY, parent_comment_id TEXT, content TEXT, published_time_display TEXT, observed_at_utc TEXT);
@@ -14,11 +13,13 @@ CREATE TABLE IF NOT EXISTS pages(token TEXT PRIMARY KEY, video TEXT, parent TEXT
 const enqueue = db.prepare('INSERT OR IGNORE INTO pages(token,video,parent,version,stage) VALUES(?,?,?,?,?)');
 const save = db.prepare('INSERT OR IGNORE INTO comments VALUES(?,?,?,?,?,?)');
 db.exec('CREATE TABLE IF NOT EXISTS videos(video_id TEXT PRIMARY KEY,case_code TEXT NOT NULL,stage_code TEXT NOT NULL,channel TEXT,title TEXT,published_at TEXT,url TEXT); CREATE INDEX IF NOT EXISTS pending_pages ON pages(done,retry_at);');
-const lines=fs.readFileSync('final-video-list.tsv','utf8').trimEnd().split('\n').slice(1);
+const manifest = fs.readFileSync('README.md', 'utf8').match(/^```tsv\r?\n([\s\S]*?)\r?\n```/m);
+if (!manifest) throw new Error('Missing video list in README.md');
+const lines = manifest[1].split(/\r?\n/).slice(1);
 async function seedVideos(){
  for(const line of lines){
- const [caseName,stage,id,channel,title,published,,, ,url]=line.split('\t');
- db.prepare('INSERT OR IGNORE INTO videos VALUES(?,?,?,?,?,?,?)').run(id,{Liang:'JL',Floyd:'GF',Zarutska:'IZ',Wilson:'NW',Go:'MG'}[caseName],stage,channel,title,published,url);
+ const [caseCode,stage,id,channel,title,published,,,,,,url]=line.split('\t');
+ db.prepare('INSERT OR IGNORE INTO videos VALUES(?,?,?,?,?,?,?)').run(id,caseCode,stage,channel,title,published,url);
  if(db.prepare('SELECT 1 FROM pages WHERE video=? LIMIT 1').get(id))continue;
  const {stdout:html}=await run('curl',['-fsSL','--retry','2','--max-time','30','-x','http://127.0.0.1:7897','https://www.youtube.com/watch?v='+id+'&hl=en'],{maxBuffer:16*1024*1024});
  const section=html.split('"sectionIdentifier":"comment-item-section"')[0];
@@ -97,9 +98,6 @@ async function main() {
   } finally { fs.closeSync(handle); }
   fs.renameSync(target+'.partial',target);
   db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); 
-  const summary=db.prepare('SELECT video_id, COUNT(*) AS total, COUNT(*)-COUNT(parent_comment_id) AS top_level, COUNT(parent_comment_id) AS replies FROM comments GROUP BY video_id ORDER BY video_id').all();
-  fs.writeFileSync('videos.tsv',['video_id\tcase_code\tstage_code\tchannel\ttitle\tpublished_at\turl',...db.prepare('SELECT * FROM videos ORDER BY video_id').all().map(v=>Object.values(v).join('\t'))].join('\n')+'\n');
-  fs.writeFileSync('complete.json.partial',JSON.stringify({finished_utc:new Date().toISOString(),summary},null,2));
-  db.close();fs.renameSync('complete.json.partial','complete.json');
+  db.close();
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
