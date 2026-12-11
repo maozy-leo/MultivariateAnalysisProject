@@ -1,7 +1,7 @@
 {
   "integrity": "ok",
-  "videos": 26,
-  "groups": 8,
+  "videos": 30,
+  "groups": 10,
   "unfinished": 0,
   "unknownVideos": 0,
   "missingParents": 0,
@@ -57,6 +57,22 @@
       "replies": 11598
     },
     {
+      "case_code": "MG",
+      "stage_code": "A",
+      "videos": 2,
+      "total": 3607,
+      "top_level": 2050,
+      "replies": 1557
+    },
+    {
+      "case_code": "MG",
+      "stage_code": "B",
+      "videos": 2,
+      "total": 1186,
+      "top_level": 621,
+      "replies": 565
+    },
+    {
       "case_code": "NW",
       "stage_code": "A",
       "videos": 2,
@@ -73,5 +89,5 @@
       "replies": 272
     }
   ],
-  "exported": 85932
+  "exported": 90725
 }

@@ -18,7 +18,7 @@ const lines=fs.readFileSync('final-video-list.tsv','utf8').trimEnd().split('\n')
 async function seedVideos(){
  for(const line of lines){
  const [caseName,stage,id,channel,title,published,,, ,url]=line.split('\t');
- db.prepare('INSERT OR IGNORE INTO videos VALUES(?,?,?,?,?,?,?)').run(id,{Liang:'JL',Floyd:'GF',Zarutska:'IZ',Wilson:'NW'}[caseName],stage,channel,title,published,url);
+ db.prepare('INSERT OR IGNORE INTO videos VALUES(?,?,?,?,?,?,?)').run(id,{Liang:'JL',Floyd:'GF',Zarutska:'IZ',Wilson:'NW',Go:'MG'}[caseName],stage,channel,title,published,url);
  if(db.prepare('SELECT 1 FROM pages WHERE video=? LIMIT 1').get(id))continue;
  const {stdout:html}=await run('curl',['-fsSL','--retry','2','--max-time','30','-x','http://127.0.0.1:7897','https://www.youtube.com/watch?v='+id+'&hl=en'],{maxBuffer:16*1024*1024});
  const section=html.split('"sectionIdentifier":"comment-item-section"')[0];

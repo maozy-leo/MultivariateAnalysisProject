@@ -1,5 +1,5 @@
 {
-  "finished_utc": "2026-12-10T16:19:13.041Z",
+  "finished_utc": "2026-12-11T08:29:24.710Z",
   "summary": [
     {
       "video_id": "2kY-RkPy7tY",
@@ -42,6 +42,12 @@
       "total": 423,
       "top_level": 215,
       "replies": 208
+    },
+    {
+      "video_id": "9F4oIpbCzMw",
+      "total": 2234,
+      "top_level": 1218,
+      "replies": 1016
     },
     {
       "video_id": "AzyM6UDdKE4",
@@ -110,6 +116,12 @@
       "replies": 667
     },
     {
+      "video_id": "btahnJ5NNc0",
+      "total": 1100,
+      "top_level": 554,
+      "replies": 546
+    },
+    {
       "video_id": "dNbLYsr2Iew",
       "total": 906,
       "top_level": 627,
@@ -126,6 +138,12 @@
       "total": 1598,
       "top_level": 858,
       "replies": 740
+    },
+    {
+      "video_id": "f-tfxyWE8tw",
+      "total": 86,
+      "top_level": 67,
+      "replies": 19
     },
     {
       "video_id": "nd7hsv-0_MM",
@@ -150,6 +168,12 @@
       "total": 96,
       "top_level": 62,
       "replies": 34
+    },
+    {
+      "video_id": "wWrsJ8A4bvk",
+      "total": 1373,
+      "top_level": 832,
+      "replies": 541
     },
     {
       "video_id": "zAfeW8zx3Tk",
