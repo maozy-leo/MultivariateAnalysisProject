@@ -1,0 +1,326 @@
+% !TeX program = lualatex
+\documentclass[UTF8,a4paper,zihao=-4,fontset=fandol]{ctexart}
+\usepackage[margin=24mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={受害者族裔、案件特异性与评论议题结构}}
+\ctexset{section={format=\large\bfseries,beforeskip=10pt,afterskip=5pt}}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\linespread{1.08}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\N}{\mathcal N}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\lead}[1]{\par\noindent\textbf{#1}\quad}
+\newenvironment{dataTable}{\par\smallskip\begingroup\centering\small
+  \renewcommand{\arraystretch}{1.16}}{\par\endgroup\smallskip}
+\begin{document}
+\pagestyle{plain}
+\raggedbottom
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+
+\begin{center}
+  {\LARGE\bfseries 受害者族裔、案件特异性与评论议题结构}
+\end{center}
+
+公共交通案件中，受害者族裔与评论议题有何关联？同组案件间的差异有多大？
+选取 YouTube 上 12 起案件的 28 条案情调查视频，亚裔、黑人、白人受害者各 4 案。
+将 23,644 条顶层评论与 13,653 条回复同等纳入分析，共 37,297 条非空发言。
+
+\section{多元线性混合模型与估计}
+令 $Y_{ijk}\in\{0,1\}^8$ 为案件 $i$ 的视频 $j$ 下第 $k$ 条发言的八个议题标签（见表 1），
+可同时命中多项。$g(i)\in\{1,2,3\}$ 依次表示上述三个受害者组。线性模型采用高斯近似，
+\[
+\begin{aligned}
+ Y_{ijk}&=\beta_{g(i)}+u_i+v_{ij}+\varepsilon_{ijk},\\
+ u_i&\sim\N_8(0,C),\quad v_{ij}\sim\N_8(0,V),\quad
+ \varepsilon_{ijk}\sim\N_8(0,E_{g(i)}).
+\end{aligned}
+\]
+$\beta_g$ 为组均值。案件与视频随机截距、评论残差跨层及同层不同单位间独立。
+$C,V$ 为组间共享的半正定矩阵，$E_g$ 为分组正定矩阵，各层均允许议题间相关。
+
+\lead{最大似然估计（MLE）}假定缺失机制可忽略，仅剔除 1,315 条发言中的不确定分量。
+将观测值堆叠为 $y$，组别、案件、视频的设计矩阵分别为 $X,Z_c,Z_v$。积分消去随机效应后，
+\[
+\begin{aligned}
+ \Omega &= Z_c(I_{12}\otimes C)Z_c^\top+Z_v(I_{28}\otimes V)Z_v^\top+E_{\rm obs},\\
+ \ell(\theta)&=-\tfrac12\{\log|\Omega|+(y-X\beta)^\top\Omega^{-1}(y-X\beta)\}+\mathrm{const}.
+\end{aligned}
+\]
+$E_{\rm obs}$ 按发言分块，各块取 $E_g$ 的已观测子矩阵。用广义最小二乘估计堆叠的组均值 $\beta$，
+以 $LL^\top$ 参数化协方差，用 L-BFGS-B 极大化边际对数似然。
+
+\lead{似然比检验}取 $T=2(\ell_{\rm full}-\ell_0)$，两项均取极大值。因仅有 12 案且方差可能在边界，
+在各拟合零模型下模拟 1,999 次，保持原层级、样本量及缺失位置，每次重拟合两模型。
+参数自助法 $p=(1+\#\{T^*\ge T\})/2{,}000$，最小值为 $0.0005$。各项检验水平为 $5\%$。
+
+\section{受害者族裔与议题差异}
+三组提及率最高的四项均为执法司法、族裔议题、政治制度和公共安全。
+\begin{dataTable}
+表 1\quad 各组议题提及率的模型估计（\%）\par\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l*{8}{r}@{}}
+\toprule
+受害者 & 关怀 & 责任审视 & 执法司法 & 族裔议题 & 媒体关注 & 集体行动 & 政治制度 & 公共安全 \\
+\midrule
+亚裔 & 9.1 & 0.8 & 22.5 & 26.4 & 8.0 & 4.3 & 16.5 & 18.7 \\
+黑人 & 6.9 & 7.2 & 23.3 & 18.9 & 7.1 & 3.8 & 16.3 & 24.8 \\
+白人 & 4.4 & 4.5 & 27.3 & 20.2 & 6.0 & 3.6 & 26.3 & 20.3 \\
+\bottomrule
+\end{tabular*}
+\end{dataTable}
+
+\lead{平均提及率}检验 $H_{0,\mu}\!:\beta_1=\beta_2=\beta_3$，得到 $T=16.20$，$p=0.8905$。
+令 $H=I_8-\one\one^\top/8$，扣除各组八项均值后检验相对侧重
+$H_{0,P}\!:H\beta_1=H\beta_2=H\beta_3$，得到 $T=14.56$，$p=0.8335$。两项均未拒绝零假设。
+
+\lead{议题共现}设 $R_g$ 为 $E_g$ 对应的相关矩阵。检验 $H_{0,R}\!:R_1=R_2=R_3$，仍允许三组残差方差不同。
+$T=1{,}043.51$，$p=0.0005$，拒绝零假设。族裔议题与集体行动的残差相关系数在三组中依次为
+$0.201,0.212,0.369$。剔除 Ryan Carson 案后，白人组与亚裔组的差值从 $0.168$ 降至 $0.025$。
+
+\newpage
+\section{案件特异性与族裔组间差异的比较}
+
+\lead{方差分解}三组等权，令 $\bar\beta=\tfrac13\sum_g\beta_g$，$\bar E=\tfrac13\sum_g E_g$。
+以三个固定均值向量的离散程度衡量族裔组间差异。根据全方差公式，
+\[
+ B=\frac13\sum_{g=1}^3(\beta_g-\bar\beta)(\beta_g-\bar\beta)^\top,\qquad
+ \Sigma_{\mathrm{total}}=B+C+V+\bar E .
+\]
+将最大似然估计代入上式。以 $\tr(S)/\tr(\Sigma_{\rm total})$ 衡量各来源在八个议题总变异中的占比。
+跨议题均方根标准差为 $100\sqrt{\tr(S)/8}$，单位为百分点。
+
+\begin{dataTable}
+表 2\quad 单条评论的变异来源\par\smallskip
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+来源 & 矩阵 & 方差占比 & 均方根标准差（百分点） \\
+\midrule
+受害者族裔组间 & $B$ & 0.60\% & 2.62 \\
+同组案件间 & $C$ & 3.63\% & 6.45 \\
+同案视频间 & $V$ & 1.02\% & 3.41 \\
+评论层残差 & $\bar E$ & 94.76\% & 32.96 \\
+\bottomrule
+\end{tabular*}
+\end{dataTable}
+
+\lead{案件随机效应}检验 $H_{0,C}\!:C=0$，在零假设下仍保留视频随机效应和组别固定效应。
+$T=123.97$，$p=0.0005$，拒绝零假设。同一受害者组内的案件仍有明显差异。
+
+\lead{案件差异是否大于组别差异？}只比较两种来源，定义案件方差份额 $q$，
+\[
+ q=\frac{\tr(C)}{\tr(C)+\tr(B)},\qquad
+ H_{0,q}\!:q\leq\tfrac12,\qquad H_{1,q}\!:q>\tfrac12 .
+\]
+估计得 $\hat q=\mathbf{85.8\%}$。单侧似然比检验在 $\hat q\leq 1/2$ 时取 $T=0$，否则在 $q=1/2$ 的边界上拟合零模型。
+本次 $T=8.96$，$p=0.0005$，拒绝零假设。逐案剔除重拟合后，$\hat q$ 在 74.3\% 至 88.9\% 之间。
+用 $HCH$ 和 $HBH$ 只比较相对侧重，案件方差份额为 85.1\%。
+
+\section{同案视频的相似性检验}
+\lead{零假设 $H_{0,D}$}给定受害者组别和每案视频数，同组视频的议题向量可在案件间交换。
+备择假设为同案视频更相似。令 $x_{ij}$ 为视频的八项原始提及率（百分数，逐项剔除未知标签），
+$m_i$ 为该案视频数。以同案视频的均方根差为统计量，按案件等权，
+\[
+ D_{\mathrm{case}}=
+ \left[\frac{1}{12}\sum_{i=1}^{12}
+ \frac{1}{\binom{m_i}{2}}\sum_{j<j'}\frac{\lVert x_{ij}-x_{ij'}\rVert_2^2}{8}\right]^{1/2}.
+\]
+同案视频距离为 \textbf{6.95 个百分点}。不同案按案件对等权计算均方根差，同组为 12.61，跨组为 12.00。
+固定每案视频数，在同组内重新分配视频。全部 $152{,}806{,}500$ 种划分中，只有 8 种的同案距离不大于观测值。
+左尾置换检验 $p=5.24\times10^{-8}$，在 5\% 水平下拒绝 $H_{0,D}$。
+
+以黑人受害者组为例，Jordan Neely 案两条视频中，审视受害者责任的评论占 24.2\% 和 24.1\%。
+另三案按案内视频等权计算，分别为 0.4\%、1.0\% 和 2.0\%。
+
+\lead{结论与限制}三组平均提及率的差异证据有限，但议题间的残差相关结构存在差异。
+同组案件间的变异大于族裔组间变异。每组仅四案，报道与受众差异可能影响视频的可交换性。
+忽略同一评论串内的相关性可能低估不确定性。结果仅反映关联。
+\clearpage
+\appendix
+\ctexset{section={name={附录\ },number=\Alph{section}}}
+\section{观测数据似然与数值拟合}
+
+\lead{A.1\quad 缺失分量与设计矩阵}
+每条发言最多提供 $p=8$ 个二元标签。合计有 $1{,}358$ 个分量不确定，涉及 $1{,}315$ 条发言。
+有效标量观测数为 $n_o=37{,}297\times 8-1{,}358=297{,}018$。对发言 $r=(i,j,k)$，
+从 $I_8$ 取出已观测分量对应的行，得到选择矩阵 $P_r$。该条发言对似然的贡献基于
+\[
+ z_r=P_rY_{ijk},\qquad
+ z_r\mid u_i,v_{ij}\sim\N_{d_r}
+ \bigl(P_r(\beta_{g(i)}+u_i+v_{ij}),\,P_r E_{g(i)}P_r^\top\bigr),
+\]
+其中 $d_r$ 为 $P_r$ 的行数。将 $P_r$ 放入该发言所属组别、案件和视频的列块，其余列填零，
+就得到正文中 $X,Z_c,Z_v$ 的行块。三矩阵均有 $n_o$ 行，列数依次为 $24,96,224$。
+同案不同视频的完整标签向量共享协方差 $C$，同视频的不同发言共享 $C+V$。
+
+\lead{A.2\quad 逐层积分}
+直接构造 $n_o$ 阶的 $\Omega$ 代价很大。计算时在每个视频内按缺失模式分组，保留
+每组的样本量、均值和离差乘积和，再从视频向案件逐层合并。下面给出两层通用的积分公式。
+
+设一个节点内的观测在给定 $\eta=h+a$ 后相互独立，
+$z_r\mid\eta\sim\N_{d_r}(F_r\eta,W_r)$，$a\sim\N_8(0,S)$。记 $d=\sum_r d_r$，
+\[
+\begin{aligned}
+ A&=\sum_r F_r^\top W_r^{-1}F_r,\qquad
+ m=A^{-1}\sum_r F_r^\top W_r^{-1}z_r,\\
+ Q&=\sum_r(z_r-F_rm)^\top W_r^{-1}(z_r-F_rm).
+\end{aligned}
+\]
+配方后，条件似然的二次型为 $Q+(\eta-m)^\top A(\eta-m)$。对 $a$ 积分，节点的边际似然为
+\[
+ \mathcal L(h)=K_0\,\phi_8(m;h,A^{-1}+S),\qquad
+ -2\log K_0=(d-8)\log(2\pi)+\sum_r\log|W_r|+\log|A|+Q ,
+\]
+其中 $\phi_8$ 为八维正态密度。视频层取 $F_r=P_r$、$W_r=P_r E_g P_r^\top$、$S=V$、$h=\beta_g+u_i$。
+到案件层，每个视频贡献一个向量 $m$，此时 $F_r=I_8$，$W_r$ 为该视频的 $A^{-1}+V$，
+$S=C$，$h=\beta_g$。保留各节点的 $K_0$，即可得到与正文相同的边际似然。
+
+\lead{A.3\quad 固定效应与协方差}
+令 $\psi=(C,V,E_1,E_2,E_3)$。在完整模型中，给定 $\psi$ 后令均值部分的得分为零，
+得到广义最小二乘解及剖面对数似然
+\[
+ \widehat\beta(\psi)=(X^\top\Omega^{-1}X)^{-1}X^\top\Omega^{-1}y,\qquad
+ \ell_p(\psi)=\ell\bigl(\widehat\beta(\psi),\psi\bigr).
+\]
+令 $s=\Omega^{-1}(y-X\widehat\beta)$。由于 $X^\top s=0$，求导时含 $\partial\widehat\beta/\partial t$ 的项消失。
+对任一协方差因子参数 $t$，记 $\Omega_t=\partial\Omega/\partial t$，则
+\[
+ \frac{\partial\ell_p}{\partial t}
+ =\frac12\left\{s^\top\Omega_t s-\tr(\Omega^{-1}\Omega_t)\right\}.
+\]
+用上述解析梯度和 L-BFGS-B 算法优化。对 $C,V$ 允许矩阵因子降秩，对 $E_g$ 使用下三角因子。
+对原始数据，各模型分别比较 5 个收敛解，取似然最大者。以 $10^{-9}$ 为阈值，
+$\widehat C,\widehat V$ 的数值秩均为 6。含常数项的 $\ell_{\rm full}=-48{,}119.403$。
+
+\clearpage
+\section{零模型、参数个数与似然比统计量}
+
+\lead{B.1\quad 完整模型}
+每个 $8\times8$ 对称协方差矩阵有 $8(8+1)/2=36$ 个独立元素。
+共有 3 个八维组均值及 5 个协方差矩阵，完整模型的名义参数维数为
+\[
+ d_{\mathrm{full}}=3\times 8+(2+3)\times36=204.
+\]
+案件与视频的随机截距已经积分消去，其实现值不计入固定参数。
+矩阵因子 $L$ 与 $LU$ 在 $U$ 为正交矩阵时给出相同的 $LL^\top$，
+所以参数个数按协方差矩阵的独立元素计算。
+
+\lead{B.2\quad 各零假设的约束}
+每次只施加所检验的约束，重新估计所有其余参数。令 $\Delta d=d_{\mathrm{full}}-d_0$。
+在常规大样本条件和内点假设下，等式约束对应的似然比统计量才可用 $\chi^2_{\Delta d}$ 近似。
+
+\begin{dataTable}
+表 3\quad 各零模型的参数计数与参考自由度\par\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrl@{}}
+\toprule
+零假设 & 均值参数 & 协方差参数 & $d_0$ & $\Delta d$ & 常规参考自由度\\
+\midrule
+$H_{0,\mu}$\quad 均值相同 & 8 & 180 & 188 & 16 & 16\\
+$H_{0,P}$\quad 相对侧重相同 & 10 & 180 & 190 & 14 & 14\\
+$H_{0,R}$\quad 残差相关相同 & 24 & 124 & 148 & 56 & 56\\
+$H_{0,C}$\quad 无案件效应 & 24 & 144 & 168 & 36 & 边界，另行校准\\
+$H_{0,q}$\quad 等迹边界 & \multicolumn{2}{c}{均值与协方差联合约束} & 203 & 1 & 单侧，另行校准\\
+\bottomrule
+\end{tabular*}
+\end{dataTable}
+
+\lead{均值与相对侧重}
+均值相同只保留一个八维向量，约束数为 $(3-1)\times8=16$。
+相对侧重相同可写为 $\beta_g=b+a_g\one$，其中 $\one^\top b=0$。
+公共轮廓 $b$ 有 7 个自由分量，另有 3 个组别水平 $a_g$，约束数为 $24-(7+3)=14$。
+
+\lead{残差相关}
+写成 $E_g=D_g R_g D_g$，其中 $D_g$ 为残差标准差对角阵。
+在 $R_g=R$ 下仍保留 $3\times8=24$ 个标准差和 $8\times7/2=28$ 个公共相关系数。
+加上 $C,V$ 的 72 个参数，协方差参数共 $124$ 个。因此共有 $2\times28=56$ 个独立约束。
+
+\lead{案件效应与方差份额}
+$C=0$ 去掉 36 个独立元素，但零矩阵是半正定锥的顶点，不能用常规 $\chi^2_{36}$ 校准。
+$H_{0,q}$ 是单侧不等式，表 3 只列其等号边界的维数。若完整模型的 $\hat q>1/2$，
+以非零矩阵 $A_0$ 构造
+\[
+ C=\frac{\tr(B)}{\tr(A_0 A_0^\top)}A_0 A_0^\top,\qquad
+ \tr(B)=\frac13\sum_g\|\beta_g-\bar\beta\|_2^2.
+\]
+此时 $\tr(C)=\tr(B)$，需联合优化均值与协方差。记 $\ell_{=}$ 为这一边界上的极大对数似然，
+则实际使用的单侧统计量为
+\[
+ T_q=
+ \begin{cases}
+ 0, & \hat q\leq 1/2,\\
+ 2(\ell_{\rm full}-\ell_{=}), & \hat q>1/2 .
+ \end{cases}
+\]
+
+\lead{B.3\quad 如何使用自由度}
+族裔组别在案件层变化，独立案件只有 12 起。近 30 万个标签观测不能当作同等数量的独立案件。
+此外，$\widehat C$ 与 $\widehat V$ 均降秩，$T_q$ 在零点还有正概率。
+因此表 3 中的参考自由度用于说明约束数，五项检验的 $p$ 值均由附录 C 中的模拟分布计算。
+
+\clearpage
+\section{统计量复算与有限样本校准}
+
+\lead{C.1\quad 参数自助法}
+每个零假设均使用各自的受约束估计。保留 12 案、28 条视频的嵌套关系、发言数及每条发言的观测分量，
+从拟合的高斯零模型生成随机截距及发言残差。每次模拟分别极大化完整与零模型似然，得到 $T^*$。
+对 $q$ 的单侧检验，在拟合的等迹边界上生成数据，并在每次模拟中重新判断是否取 $T^*=0$。
+
+\begin{dataTable}
+表 4\quad 似然比检验的计算结果（每项模拟 1,999 次）\par\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+零假设 & $\ell_0$ & $T_{\mathrm{obs}}$ & $T^*$ 的 95\% 分位数 & 超越次数 $k$ & $p_{\mathrm{boot}}$ \\
+\midrule
+$H_{0,\mu}$ & $-48{,}127.503$ & 16.20 & 41.97 & 1,780 & 0.8905\\
+$H_{0,P}$ & $-48{,}126.685$ & 14.56 & 36.71 & 1,666 & 0.8335\\
+$H_{0,R}$ & $-48{,}641.158$ & 1,043.51 & 74.85 & 0 & 0.0005\\
+$H_{0,C}$ & $-48{,}181.387$ & 123.97 & 31.67 & 0 & 0.0005\\
+$H_{0,q}$ & $-48{,}123.885$ & 8.96 & 0.60 & 0 & 0.0005\\
+\bottomrule
+\end{tabular*}
+\end{dataTable}
+
+超越次数 $k$ 包含与观测值相等的模拟统计量。以组均值检验为例，
+\[
+ \begin{aligned}
+ T_{\rm obs}&=2\bigl[(-48{,}119.403)-(-48{,}127.503)\bigr]\simeq16.20,\\
+ \widehat p_{\rm boot}&=\frac{1+k}{1+1{,}999}=\frac{1+1{,}780}{2{,}000}=0.8905.
+ \end{aligned}
+\]
+在 $q=1/2$ 的模拟中，$1{,}604$ 次得到 $T_q^*=0$，该统计量的经验 95\% 分位数为 $0.60$。
+表中零次超越表示模拟 $p$ 值已达到分辨率下限。
+各 $p$ 值按单项检验报告，未作多重比较调整。自助法的校准取决于高斯近似和模型的独立性假设。
+
+\lead{C.2\quad 方差占比}
+在标签原尺度上，四项估计矩阵的迹为
+\[
+ \bigl(\tr(\widehat B),\tr(\widehat C),\tr(\widehat V),\tr(\widehat{\bar E})\bigr)
+ \simeq(0.005490,\,0.033261,\,0.009312,\,0.869151).
+\]
+按未舍入值求和得 $\tr(\widehat\Sigma_{\rm total})\simeq0.917213$。案件层的两个占比分别为
+\[
+ \frac{\tr(\widehat C)}{\tr(\widehat\Sigma_{\rm total})}
+ \simeq\frac{0.033261}{0.917213}\simeq3.63\%,\qquad
+ \hat q\simeq\frac{0.033261}{0.005490+0.033261}\simeq85.8\%.
+\]
+前者的分母包括视频和评论层波动，后者只比较同组案件间与族裔组间变异。
+
+\lead{C.3\quad 视频置换检验}
+在各受害者组内重新分配整条视频，保持每案视频数，按 $D_{\rm case}$ 的左尾计数。
+亚裔组有 12 条视频，先选 6 条归入一案，再把余下 6 条分成 3 对。
+另两组各把 8 条视频分成 4 对。不计对内顺序和相同大小案件之间的顺序，得到
+\[
+ N_{\rm perm}=
+ \binom{12}{6}\frac{6!}{2^3\,3!}
+ \left(\frac{8!}{2^4\,4!}\right)^2
+ =13{,}860\times105^2=152{,}806{,}500 .
+\]
+同组视频可交换时，所有划分等可能。穷举已包含原划分，无需加一修正或指定自由度。故
+\[
+ p_{\rm perm}=\frac{\#\{D_{\rm case}^{\rm perm}\le D_{\rm case}^{\rm obs}\}}{N_{\rm perm}}
+ =\frac{8}{152{,}806{,}500}\simeq5.24\times10^{-8}.
+\]
+\end{document}
