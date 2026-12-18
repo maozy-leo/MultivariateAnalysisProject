@@ -1,0 +1,10 @@
+{
+  "victim_attitude": {"care":"哀悼、慰问、明确同情受害者或家属","blame":"让受害者为自身遭遇负责","mock":"嘲笑受害者或幸灾乐祸"},
+  "responsibility": {"actor":"明确谴责或归责具体行为人，含直接实施行为的警察","institution":"归责警局、司法机构或其履职决定","politics":"归责政治人物、政党或政策","bystander":"责怪旁观者未介入或处置不当","victim":"归责受害者","other":"明确归责其他对象"},
+  "action": {"justice":"仅笼统要求公正","legal":"主张逮捕、起诉、定罪或刑罚","severe":"明确要求重刑、终身监禁或死刑，同时选legal","revenge":"主张或愿实施法外报复","reform":"提出制度改革或预防措施"},
+  "race_case": {"none":"未讨论族裔与本案的关系，包括只谈报道偏差","identity":"仅用族裔描述案件当事人","affirm":"主张族裔是案发因素","deny":"明确否认族裔是案发因素","open":"提出问题或保留判断"},
+  "group_expression": {"solidarity":"声援族群","generalization":"把负面特征推广至族群","hostility":"针对族群的侮辱、威胁或敌意","rebuttal":"反驳族群偏见"},
+  "double_standard": {"media":"声称报道有群体差异","public":"声称公众同情或动员有群体差异","justice":"声称警务或司法处置有群体差异","classification":"声称仇恨犯罪定性存在双标","other":"明确比较其他差别待遇"},
+  "collective_action": {"mourning":"悼念集会或集体祈祷","protest":"抗议整体","incident":"某种现场行为","other":"其他明确的集体行动"},
+  "party_politics": {"0":"未表达党派政治内容","1":"明确谈政党、选举、投票、候选人或作党派归责"}
+}

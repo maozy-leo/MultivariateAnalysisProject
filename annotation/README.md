@@ -1,43 +1,39 @@
-# 评论主题标注
+# 评论主题标注工具
 
-[label.py](label.py)读取项目数据库或冻结样本，用同一份[提示词](prompt.txt)和[九标签词典](codebook.json)进行两轮独立乱序标注。默认模型为项目配置的 deepseek-flash，沿用服务端默认推理模式。每批最多 32 条，模型仅收到短 ID、当前正文和所属讨论串的顶层正文。
+[词典](codebook.json)和[提示词](prompt.txt)用于判定当前发言。回复可参考顶层正文以消解指代。两组已完成的单轮标注见[数据说明](../README.md)。读取现有结果无需调用模型。
 
-## 准备
+## Codex 分批标注
 
-从项目根目录运行：
+[code_batches.py](code_batches.py)负责抽取正文、分批、展示和录入判读。[pack_labels.py](pack_labels.py)负责核对、封装和检查。程序不会自行推断标签。以下命令从项目根目录执行，使用安装了项目依赖的 Python。
 
-```sh
-conda run -n myenv python -m pip install -r requirements.txt
-```
+~~~sh
+export LABEL_DATASET=transit
+python annotation/code_batches.py prepare
+python annotation/code_batches.py show 0 --count 1
+python annotation/code_batches.py progress 0 --count 10
+python annotation/pack_labels.py progress
+~~~
 
-在根目录创建 .env 文件。将示例中的占位值换为自己的密钥；Git 已忽略此文件。
+LABEL_DATASET 可选 transit（默认，12 案）、floyd（独立案件）或 expansion（仅复现新增八案分批）。三者各自使用 work/annotation/ 下的独立目录。短 ID 只在本次输入内有效。
 
-```dotenv
-API_KEY=your_deepseek_key
-BASE_URL=https://api.deepseek.com
-MODEL=deepseek-flash
-```
+每批最多 32 条，随机种子 9201。使用 put、批号和带引号的判读串提交。每八条用斜线分隔，条目用空格分开。0 表示全零，数字对应词典中从 1 起算的主题序号，问号后列不确定项。例如 14?7 表示第 1、4 项命中，第 7 项不确定。全部提交后运行以下命令。
 
-## 运行
+~~~sh
+python annotation/pack_labels.py publish
+python annotation/pack_labels.py check
+~~~
 
-从 SQLite 快照抽取每层最多 16 条非空正文。种子和数据库内容相同时抽样可复现。执行命令会产生 API 费用。
+check 校验新任务生成的原始批次与矩阵，不会修改正式数据。
 
-```sh
-conda run -n myenv python annotation/label.py --per-group 16 --seed 9200 --output data/results/run01
-```
+## API 抽样标注
 
-也可以对已有样本重跑。输入为 JSON 数组，每项至少包含唯一字符串 id、字符串 comment、字符串或 null 的 thread_root；案件、阶段、视频和原始评论 ID 等元数据会随结果保留。
+[label.py](label.py)按案件和顶层或回复分层抽样，也可用已有的 JSON 样本。该工具执行两轮独立乱序标注，会产生 API 费用。项目根目录的 .env 提供 API_KEY、BASE_URL 和 MODEL，不要提交密钥。
 
-```sh
-conda run -n myenv python annotation/label.py --sample data/results/run01/sample.json --output data/results/replay
-```
+~~~sh
+python annotation/label.py --database data/transit/comments.sqlite --per-group 16 --seed 9200 --output work/api/transit
+python annotation/label.py --database data/floyd/comments.sqlite --per-group 16 --seed 9200 --output work/api/floyd
+~~~
 
-中断后再次执行原命令即可从已校验批次继续。输出目录只供一个运行实例使用。样本、模型、种子或提示词变化时使用新目录。
+每个输出目录只用于一组配置。样本、模型、词典或种子变化后应换新目录。可传入 --sample 替代 --database，样本每项应有唯一 id、comment 和可为空的 thread_root。
 
-## 输出
-
-- sample.json 保存实际使用的样本和原序。manifest.json 记录样本与配置的指纹。
-- round1_*.json 与 round2_*.json 保存各批原始分类、模型名和 token 用量。
-- labeled.jsonl 每条评论一行，round1 和 round2 分别保留九项判断；themes 为分析用共识列。两轮均判阳性取 1，均判无明确主题证据取 0，有分歧或任一轮不确定取 null。
-
-九列依次为 care（受害者关怀）、victim_scrutiny（受害者行为与责任审视）、justice（执法、司法与刑罚）、identity（族裔身份、歧视与族群关系）、attention（媒体报道与社会关注）、mobilization（集体行动与社会动员）、politics（政府、政治与制度）、safety（公共安全）、anger（愤怒）。标签允许共现；计算出现率时，以该列非缺失评论数为分母。
+[pilot/](pilot/)保留早期试标、提示词调整和一致性检查代码，以及这些脚本所需的历史词典与提示词。仅用于追溯旧方法，历史样本、人工对照文件及运行结果已清理。需要固定样本或对照文件的脚本须在 work/pilot/ 下提供相应输入。

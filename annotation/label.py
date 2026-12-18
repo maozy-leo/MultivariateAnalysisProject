@@ -1,4 +1,4 @@
-"""Sample four-case YouTube comments and label six themes in two shuffled passes."""
+"""Sample YouTube comments and label nine themes in two shuffled passes."""
 
 import argparse
 import hashlib
@@ -13,17 +13,17 @@ from dotenv import dotenv_values
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-DATABASE = ROOT / "data/comments/comments.sqlite"
+DATABASE = ROOT / "data/transit/comments.sqlite"
 BOOK = json.loads((HERE / "codebook.json").read_text())
 PROMPT = (HERE / "prompt.txt").read_text().replace("{book}", json.dumps(BOOK, ensure_ascii=False))
 Record = dict[str, Any]
 
 
 def sample_database(database: Path, per_group: int, seed: int) -> list[Record]:
-    """Select reproducible samples from case × stage × reply-status strata.
+    """Select reproducible samples from case × reply-status strata.
 
     Args:
-        database: Path to the four-case SQLite snapshot.
+        database: Path to the transit or Floyd SQLite snapshot.
         per_group: Maximum number of non-empty comments from each stratum.
         seed: Salt for deterministic ranking by comment ID.
 
@@ -34,15 +34,15 @@ def sample_database(database: Path, per_group: int, seed: int) -> list[Record]:
         raise ValueError(f"Expected positive per_group, got {per_group}")
     query = """
         WITH ranked AS (
-            SELECT c.*, case_code, stage_code, row_number() OVER (
-                PARTITION BY case_code, stage_code, parent_comment_id IS NOT NULL
+            SELECT c.*, case_code, row_number() OVER (
+                PARTITION BY case_code, parent_comment_id IS NOT NULL
                 ORDER BY sample_key(comment_id), comment_id
             ) AS n FROM comments c JOIN videos USING(video_id) WHERE trim(content) != ''
         )
-        SELECT r.comment_id,r.video_id,r.case_code,r.stage_code,r.parent_comment_id,
+        SELECT r.comment_id,r.video_id,r.case_code,r.parent_comment_id,
                r.content AS comment,p.content AS thread_root
         FROM ranked r LEFT JOIN comments p ON p.comment_id=r.parent_comment_id
-        WHERE n<=? ORDER BY case_code,stage_code,r.parent_comment_id IS NOT NULL,n
+        WHERE n<=? ORDER BY case_code,r.parent_comment_id IS NOT NULL,n
     """
     with sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True) as connection:
         connection.row_factory = sqlite3.Row

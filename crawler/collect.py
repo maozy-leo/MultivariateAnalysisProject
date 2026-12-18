@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
 import io
 import json
@@ -16,13 +17,14 @@ from pathlib import Path
 from typing import Any, Iterator
 from urllib.request import ProxyHandler, Request, build_opener
 
-ROOT = Path(__file__).resolve().parent
+from inventory import WORK, video_rows
+
 PROXY = "http://127.0.0.1:7897"
 WORKERS = 16
 SCHEMA = """
 PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS videos(
-    video_id TEXT PRIMARY KEY, case_code TEXT NOT NULL, stage_code TEXT NOT NULL,
+    video_id TEXT PRIMARY KEY, case_code TEXT NOT NULL,
     channel TEXT, title TEXT, published_at TEXT, url TEXT
 );
 CREATE TABLE IF NOT EXISTS comments(
@@ -53,7 +55,7 @@ def read_manifest(path: Path) -> list[dict[str, str]]:
     if not block:
         raise ValueError(f"Missing TSV video inventory in {path}")
     reader = csv.DictReader(io.StringIO(block[1]), delimiter="\t", quoting=csv.QUOTE_NONE)
-    fields = {"video_id", "channel", "title", "case_code", "stage_code", "published_at", "url"}
+    fields = {"video_id", "channel", "title", "case_code", "published_at", "url"}
     if not fields.issubset(reader.fieldnames or ()):
         raise ValueError(f"Missing inventory columns in {path}")
     return list(reader)
@@ -76,22 +78,23 @@ def request_text(url: str, payload: dict[str, Any] | None = None) -> str:
         return response.read().decode("utf-8")
 
 
-def seed_videos(db: sqlite3.Connection, manifest: Path) -> None:
+def seed_videos(db: sqlite3.Connection, manifest: Path | list[dict[str, str]]) -> None:
     """Queue initial cursors for videos without existing checkpoints.
 
     Args:
         db: Writable project database.
-        manifest: Path to the README video inventory.
+        manifest: Path to a fenced TSV inventory or metadata from a snapshot.
 
     Returns:
         None. Each newly discovered seed is committed separately.
     """
-    for video in read_manifest(manifest):
+    videos = read_manifest(manifest) if isinstance(manifest, Path) else manifest
+    for video in videos:
         video_id = video["video_id"]
         with db:
             db.execute(
                 """INSERT OR IGNORE INTO videos VALUES
-                   (:video_id,:case_code,:stage_code,:channel,:title,:published_at,:url)""",
+                   (:video_id,:case_code,:channel,:title,:published_at,:url)""",
                 video,
             )
         if db.execute("SELECT 1 FROM pages WHERE video=? LIMIT 1", (video_id,)).fetchone():
@@ -251,13 +254,28 @@ def export_comments(db: sqlite3.Connection, target: Path) -> None:
 
 
 def main() -> None:
-    """Resume the local collection and export the resulting SQLite snapshot."""
-    with closing(sqlite3.connect(ROOT / "comments.sqlite")) as db:
+    """Resume a separate crawl, keeping the source snapshot read-only.
+
+    Returns:
+        None. Writes checkpoints and exports only to the work directory.
+    """
+    parser = argparse.ArgumentParser(description=__doc__)
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--dataset", choices=["transit", "floyd"], default="transit")
+    source.add_argument("--manifest", type=Path)
+    args = parser.parse_args()
+    items = read_manifest(args.manifest) if args.manifest else video_rows(args.dataset)
+    target = WORK / ("custom" if args.manifest else args.dataset)
+    target.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(target / "comments.sqlite")) as db:
         db.row_factory = sqlite3.Row
         db.executescript(SCHEMA)
-        seed_videos(db, ROOT / "README.md")
+        existing = {row[0] for row in db.execute("SELECT video_id FROM videos")}
+        if not existing.issubset({item["video_id"] for item in items}):
+            raise ValueError(f"Unrelated video IDs in {target}.")
+        seed_videos(db, items)
         drain_queue(db)
-        export_comments(db, ROOT / "comments.jsonl")
+        export_comments(db, target / "comments.jsonl")
         db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
 
 

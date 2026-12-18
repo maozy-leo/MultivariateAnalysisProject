@@ -1,40 +1,46 @@
-# 五起恶性案件的 YouTube 评论主题分析
+# YouTube 新闻评论与主题标注
 
-应用多元统计分析课程项目。研究比较 Jacky Liang、George Floyd、Iryna Zarutska、Nia Wilson 和 Michelle Go 五起案件下，公众如何讨论受害者、司法、族裔、媒体、集体行动与政治。案件、视频选题和阶段都会影响讨论；五案之间的差异只能解释为本样本中的案件差异。
+应用多元统计分析课程项目。公共交通案件与 George Floyd 案分开存放。每组只有一份原始评论库和一份单轮标注矩阵。[视频清单](视频清单.md)列出全部 46 条新闻、案情来源和逐视频评论数。
 
-## 数据
+| 数据集 | 视频 | 原始顶层评论 | 原始回复 | 原始记录 | 标注记录 |
+|---|---:|---:|---:|---:|---:|
+| 公共交通 12 案 | 39 | 45,534 | 26,268 | [71,802](data/transit/comments.sqlite) | [71,781](data/transit/round1.npz) |
+| George Floyd 案 | 7 | 21,042 | 11,360 | [32,402](data/floyd/comments.sqlite) | [32,402](data/floyd/round1.npz) |
+| 合计 | 46 | 66,576 | 37,628 | 104,204 | 104,183 |
 
-[五案评论快照](data/comments/)收录 30 条视频的 90,725 条评论与回复，提供 SQLite 数据库和等价的 JSONL 导出。视频表把每条视频映射到案件以及 A（初期案情与调查）、B（公众集会与悼念）两个阶段。顶层评论和回复各占一行，回复可关联到所属讨论串的顶层正文。字段定义、采集范围与时间信息见[数据说明](data/comments/README.md)。
+公共交通组有 21 条空正文，含 12 条顶层评论和 9 条回复。原始库保留这些记录，标注矩阵只包含非空发言。同文不同 ID 的评论均保留。两组的评论 ID 和视频 ID 互不重叠。
 
-## 标注与分析
+## 原始评论
 
-本次全量标注采用单轮。剔除 21 条空正文后，[round1.npz](data/results/full/round1.npz) 保存了 90,704 条评论。每行对应一条评论，保留原结果顺序，可用 `comment_id` 关联评论正文，用 `video_id` 关联视频、案件和阶段。
+两份 comments.sqlite 的结构相同。
 
-| 数组 | 类型与形状 | 含义 |
-| --- | --- | --- |
-| `comment_id` | Unicode 字符串，`(90704,)` | 评论 ID |
-| `video_id` | Unicode 字符串，`(90704,)` | 所属视频 ID |
-| `label_names` | Unicode 字符串，`(9,)` | 标签矩阵的列名 |
-| `themes` | `int8`，`(90704, 9)` | 行为评论，列为标签 |
+- comments 原样保留 video_id、comment_id、parent_comment_id、content、published_time_display、observed_at_utc。顶层评论的 parent_comment_id 为空，回复指向同一视频下的顶层原帖。相对时间不能当作精确发布时间。
+- videos 按 video_id 提供案件代码、频道、标题、发布时间、链接及选片时可用的视频元数据。
+- cases 按 case_code 提供姓名、年份、城市、背景资料链接与采集批次 wave。original 和 expansion 分别表示原采集批次和新增批次。背景粗分沿用公开资料，不能据此推断案发动机或评论者身份。
+- posts 是便于查询的视图，包含原始评论字段、案件代码和频道，不重复存储正文。
 
-列顺序为 `care`、`victim_scrutiny`、`justice`、`identity`、`attention`、`mobilization`、`politics`、`safety`、`anger`。编码 **1** 表示命中，**0** 表示未命中，**−1** 表示该标签不确定（原 JSONL 中的 `null`）。计算出现率时按列排除 −1。九列全为 0 的有效评论仍保留。各标签判定标准见[标注词典](annotation/codebook.json)。
+## 标注矩阵
 
-从项目根目录使用 NumPy 读取，例如提取 `care` 标签命中的评论 ID：
+round1.npz 的每一行与一条非空评论或回复对应，按 comment_id 升序排列。使用 comment_id 与 video_id 联查，不能按数据库行号拼接。
 
-```python
-import numpy as np
+| 键 | 内容 |
+|---|---|
+| comment_id、video_id | 两个长度为 $N$ 的字符串数组 |
+| label_names | [九标签词典](annotation/codebook.json)中的列名，按原顺序排列 |
+| themes | $N\times9$ 的 int8 数组。1 表示命中，0 表示未见证据，−1 表示不确定 |
 
-with np.load("data/results/full/round1.npz", allow_pickle=False) as labels:
-    care_column = labels["label_names"].tolist().index("care")
-    care_ids = labels["comment_id"][labels["themes"][:, care_column] == 1]
-```
+各标签可以共存。计算某主题出现率时单独排除该列的 −1，保留全零评论。原批次使用项目原有模型标注，扩样批次使用 Codex 的 gpt-6.3-astra 单轮标注。两批沿用同一套规则，未做同一批文本的跨模型复标。
 
-[原始批次压缩包](data/results/full/batches.tar.gz)包含全部 2,835 个批次 JSON，在目标目录运行 `tar -xzf /path/to/batches.tar.gz` 可还原 `batches/`。分层抽样及双轮标注工具另见[标注工具说明](annotation/README.md)。
+## 代码
 
-依赖见 [requirements.txt](requirements.txt)。本地 pilot/ 用于保存历次实验和探索性分析，Git 忽略该目录。正式标注的提示词、变量定义和执行入口均在 annotation/。
+- [爬虫](crawler/)保留检索、计数、分页采集、回查和校验代码。从项目根目录运行 `python3 crawler/collect.py --help` 查看选项。采集时选择 `--dataset transit` 或 `--dataset floyd`，也可传入自定义的 Markdown TSV 清单。默认使用本机代理 127.0.0.1 的 7897 端口。
+- [八案采集器](crawler/crawl.py)只读公共交通库的扩样视频清单，配套 recheck.py 和 verify.py 处理复查与核对。youtube.py 用于搜索，full_counts.py 与 summarize_counts.py 用于计数。
+- [标注工具](annotation/README.md)包含 API 标注、Codex 分批录入、校验和封装。运行依赖见 [requirements.txt](requirements.txt)。
 
-## 可复现的重复编码实验
+爬虫和 Codex 分批工具将新任务写到 work/，不会覆盖 data/ 的正式文件。
 
-[codex_comment_analysis/](codex_comment_analysis/README.md)按功能提供只读数据审计、固定种子抽样与语言核查、匿名包、独立会话续跑校验、重复一致性和多元描述分析，并保留四案Codex Smoke Test的[公开汇总](codex_comment_analysis/results/codex_smoke_v3/REPORT.md)。LLM独立编码及人工复核仍需实际执行，不是全自动流程。
+## 独立的四案重复编码实验
 
-该实验使用单独冻结的v3.1九维规范，与`annotation/`中的词典范围不完全相同；比较Codex与DeepSeek前需对齐版本、样本和上下文。它不替换现有标注工具或全量数据。原文、私有映射、逐条标注和运行缓存只保存在被忽略的本地工作目录。
+[实验说明](codex_comment_analysis/README.md)涵盖抽样、匿名化、独立编码、校验和多元分析，另有[公开汇总](codex_comment_analysis/results/codex_smoke_v3/REPORT.md)。实验采用单独冻结的 v3.1 词典。跨模型比较前需统一标签定义、样本和上下文。
+
+实验的审计和抽样命令依赖旧版 SQLite 与 JSONL 文件。要复现历史结果，请使用[整理前的完整仓库版本](https://github.com/maozy-leo/MultivariateAnalysisProject/tree/344265f99f5291331155090b2da90db90c7a7582)。本页列出的两套正式数据采用新的目录和表结构。
