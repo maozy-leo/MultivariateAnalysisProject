@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 615" width="1100" height="615">
+<rect width="1100" height="615" fill="#fff"/>
+<g font-family="Noto Sans CJK SC,Microsoft YaHei,sans-serif">
+<text x="38" y="44" fill="#19334a" text-anchor="start" font-weight="700" font-size="26">同案视频的议题分布有多相似？</text>
+<text x="38" y="76" fill="#526777" text-anchor="start" font-weight="400" font-size="15">12 起案件   /   28 条案情调查视频   /   案件等权，协方差 PCA   /   前两维解释 69.0% 的视频间变异</text>
+<text x="61" y="118" fill="#19334a" text-anchor="start" font-weight="700" font-size="15">PC2  ·  23.4%</text>
+<line x1="66.0" y1="142" x2="66.0" y2="506" stroke="#e3ebee" stroke-width="1"/>
+<text x="66.0" y="528" fill="#526777" text-anchor="middle" font-weight="400" font-size="12">-40</text>
+<line x1="147.0" y1="142" x2="147.0" y2="506" stroke="#e3ebee" stroke-width="1"/>
+<text x="147.0" y="528" fill="#526777" text-anchor="middle" font-weight="400" font-size="12">-30</text>
+<line x1="228.0" y1="142" x2="228.0" y2="506" stroke="#e3ebee" stroke-width="1"/>
+<text x="228.0" y="528" fill="#526777" text-anchor="middle" font-weight="400" font-size="12">-20</text>
+<line x1="309.0" y1="142" x2="309.0" y2="506" stroke="#e3ebee" stroke-width="1"/>
+<text x="309.0" y="528" fill="#526777" text-anchor="middle" font-weight="400" font-size="12">-10</text>
+<line x1="390.0" y1="142" x2="390.0" y2="506" stroke="#a4b7c2" stroke-width="1"/>
+<text x="390.0" y="528" fill="#526777" text-anchor="middle" font-weight="400" font-size="12">0</text>
+<line x1="471.0" y1="142" x2="471.0" y2="506" stroke="#e3ebee" stroke-width="1"/>
+<text x="471.0" y="528" fill="#526777" text-anchor="middle" font-weight="400" font-size="12">10</text>
+<line x1="552.0" y1="142" x2="552.0" y2="506" stroke="#e3ebee" stroke-width="1"/>
+<text x="552.0" y="528" fill="#526777" text-anchor="middle" font-weight="400" font-size="12">20</text>
+<line x1="633.0" y1="142" x2="633.0" y2="506" stroke="#e3ebee" stroke-width="1"/>
+<text x="633.0" y="528" fill="#526777" text-anchor="middle" font-weight="400" font-size="12">30</text>
+<line x1="714.0" y1="142" x2="714.0" y2="506" stroke="#e3ebee" stroke-width="1"/>
+<text x="714.0" y="528" fill="#526777" text-anchor="middle" font-weight="400" font-size="12">40</text>
+<line x1="66" y1="504.4" x2="714" y2="504.4" stroke="#e3ebee" stroke-width="1"/>
+<text x="54" y="508.4" fill="#526777" text-anchor="end" font-weight="400" font-size="12">-30</text>
+<line x1="66" y1="429.6" x2="714" y2="429.6" stroke="#e3ebee" stroke-width="1"/>
+<text x="54" y="433.6" fill="#526777" text-anchor="end" font-weight="400" font-size="12">-20</text>
+<line x1="66" y1="354.8" x2="714" y2="354.8" stroke="#e3ebee" stroke-width="1"/>
+<text x="54" y="358.8" fill="#526777" text-anchor="end" font-weight="400" font-size="12">-10</text>
+<line x1="66" y1="280.0" x2="714" y2="280.0" stroke="#a4b7c2" stroke-width="1"/>
+<text x="54" y="284.0" fill="#526777" text-anchor="end" font-weight="400" font-size="12">0</text>
+<line x1="66" y1="205.2" x2="714" y2="205.2" stroke="#e3ebee" stroke-width="1"/>
+<text x="54" y="209.2" fill="#526777" text-anchor="end" font-weight="400" font-size="12">10</text>
+<line x1="421.4" y1="366.3" x2="389.4" y2="357.6" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="389.4" cy="357.6" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<line x1="421.4" y1="366.3" x2="453.5" y2="375.0" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="453.5" cy="375.0" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<circle cx="421.4" cy="366.3" r="4" fill="#19334a"/>
+<text x="425.4" y="397.3" fill="#19334a" text-anchor="start" font-weight="700" font-size="13">CW</text>
+<line x1="571.4" y1="258.6" x2="499.0" y2="272.9" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="499.0" cy="272.9" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<line x1="571.4" y1="258.6" x2="643.7" y2="244.2" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="643.7" cy="244.2" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<circle cx="571.4" cy="258.6" r="4" fill="#19334a"/>
+<text x="583.4" y="250.60000000000002" fill="#19334a" text-anchor="start" font-weight="700" font-size="13">IZ</text>
+<line x1="400.4" y1="356.8" x2="423.4" y2="331.0" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="423.4" cy="331.0" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<line x1="400.4" y1="356.8" x2="374.5" y2="315.1" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="374.5" cy="315.1" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<line x1="400.4" y1="356.8" x2="405.2" y2="372.6" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="405.2" cy="372.6" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<line x1="400.4" y1="356.8" x2="393.1" y2="378.7" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="393.1" cy="378.7" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<line x1="400.4" y1="356.8" x2="446.4" y2="301.0" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="446.4" cy="301.0" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<line x1="400.4" y1="356.8" x2="359.7" y2="442.3" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="359.7" cy="442.3" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<circle cx="400.4" cy="356.8" r="4" fill="#19334a"/>
+<text x="366.4" y="360.8" fill="#19334a" text-anchor="start" font-weight="700" font-size="13">JL</text>
+<line x1="310.3" y1="404.2" x2="335.3" y2="399.9" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="335.3" cy="399.9" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<line x1="310.3" y1="404.2" x2="285.3" y2="408.6" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="285.3" cy="408.6" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<circle cx="310.3" cy="404.2" r="4" fill="#19334a"/>
+<text x="286.3" y="425.2" fill="#19334a" text-anchor="start" font-weight="700" font-size="13">JN</text>
+<line x1="267.6" y1="206.1" x2="271.3" y2="217.0" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="271.3" cy="217.0" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<line x1="267.6" y1="206.1" x2="263.8" y2="195.3" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="263.8" cy="195.3" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<circle cx="267.6" cy="206.1" r="4" fill="#19334a"/>
+<text x="259.6" y="181.1" fill="#19334a" text-anchor="start" font-weight="700" font-size="13">JV</text>
+<line x1="468.3" y1="176.6" x2="491.1" y2="176.8" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="491.1" cy="176.8" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<line x1="468.3" y1="176.6" x2="445.6" y2="176.3" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="445.6" cy="176.3" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<circle cx="468.3" cy="176.6" r="4" fill="#19334a"/>
+<text x="456.3" y="163.6" fill="#19334a" text-anchor="start" font-weight="700" font-size="13">MG</text>
+<line x1="132.8" y1="272.2" x2="168.7" y2="293.9" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="168.7" cy="293.9" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<line x1="132.8" y1="272.2" x2="97.0" y2="250.6" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="97.0" cy="250.6" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<circle cx="132.8" cy="272.2" r="4" fill="#19334a"/>
+<text x="120.80000000000001" y="260.2" fill="#19334a" text-anchor="start" font-weight="700" font-size="13">NT</text>
+<line x1="566.1" y1="376.1" x2="606.4" y2="265.5" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="606.4" cy="265.5" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<line x1="566.1" y1="376.1" x2="525.9" y2="486.8" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="525.9" cy="486.8" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<circle cx="566.1" cy="376.1" r="4" fill="#19334a"/>
+<text x="576.1" y="374.1" fill="#19334a" text-anchor="start" font-weight="700" font-size="13">NW</text>
+<line x1="422.3" y1="221.5" x2="434.5" y2="238.9" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="434.5" cy="238.9" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<line x1="422.3" y1="221.5" x2="410.1" y2="204.1" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="410.1" cy="204.1" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<circle cx="422.3" cy="221.5" r="4" fill="#19334a"/>
+<text x="433.3" y="224.5" fill="#19334a" text-anchor="start" font-weight="700" font-size="13">RH</text>
+<line x1="404.0" y1="287.0" x2="389.9" y2="324.9" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="389.9" cy="324.9" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<line x1="404.0" y1="287.0" x2="418.2" y2="249.1" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="418.2" cy="249.1" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<circle cx="404.0" cy="287.0" r="4" fill="#19334a"/>
+<text x="386.0" y="276.0" fill="#19334a" text-anchor="start" font-weight="700" font-size="13">RY</text>
+<line x1="247.3" y1="245.8" x2="258.0" y2="286.4" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="258.0" cy="286.4" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<line x1="247.3" y1="245.8" x2="236.6" y2="205.2" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="236.6" cy="205.2" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<circle cx="247.3" cy="245.8" r="4" fill="#19334a"/>
+<text x="221.3" y="237.8" fill="#19334a" text-anchor="start" font-weight="700" font-size="13">TB</text>
+<line x1="468.0" y1="188.8" x2="453.4" y2="204.8" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="453.4" cy="204.8" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<line x1="468.0" y1="188.8" x2="482.7" y2="172.8" stroke="#85bcb9" stroke-width="2"/>
+<circle cx="482.7" cy="172.8" r="5" stroke="#007e78" stroke-width="2" fill="white"/>
+<circle cx="468.0" cy="188.8" r="4" fill="#19334a"/>
+<text x="481.0" y="208.8" fill="#19334a" text-anchor="start" font-weight="700" font-size="13">TH</text>
+<text x="390" y="553" fill="#19334a" text-anchor="middle" font-weight="700" font-size="15">PC1  ·  45.6%</text>
+<text x="775" y="119" fill="#19334a" text-anchor="start" font-weight="700" font-size="16">各议题与 PC1 的相关系数</text>
+<line x1="944" y1="141" x2="944" y2="479" stroke="#b0bdc3" stroke-width="1"/>
+<text x="837" y="165" fill="#19334a" text-anchor="end" font-weight="400" font-size="14">族裔议题</text>
+<line x1="944" y1="161" x2="1026.2" y2="161" stroke="#007e78" stroke-width="13"/>
+<text x="1080" y="165" fill="#007e78" text-anchor="end" font-weight="600" font-size="13">+0.73</text>
+<text x="837" y="208" fill="#19334a" text-anchor="end" font-weight="400" font-size="14">媒体关注</text>
+<line x1="944" y1="204" x2="1021.0" y2="204" stroke="#007e78" stroke-width="13"/>
+<text x="1080" y="208" fill="#007e78" text-anchor="end" font-weight="600" font-size="13">+0.69</text>
+<text x="837" y="251" fill="#19334a" text-anchor="end" font-weight="400" font-size="14">关怀</text>
+<line x1="944" y1="247" x2="990.2" y2="247" stroke="#007e78" stroke-width="13"/>
+<text x="1080" y="251" fill="#007e78" text-anchor="end" font-weight="600" font-size="13">+0.41</text>
+<text x="837" y="294" fill="#19334a" text-anchor="end" font-weight="400" font-size="14">集体行动</text>
+<line x1="944" y1="290" x2="957.6" y2="290" stroke="#007e78" stroke-width="13"/>
+<text x="1080" y="294" fill="#007e78" text-anchor="end" font-weight="600" font-size="13">+0.12</text>
+<text x="837" y="337" fill="#19334a" text-anchor="end" font-weight="400" font-size="14">责任审视</text>
+<line x1="944" y1="333" x2="932.5" y2="333" stroke="#b0542d" stroke-width="13"/>
+<text x="1080" y="337" fill="#b0542d" text-anchor="end" font-weight="600" font-size="13">-0.10</text>
+<text x="837" y="380" fill="#19334a" text-anchor="end" font-weight="400" font-size="14">公共安全</text>
+<line x1="944" y1="376" x2="889.9" y2="376" stroke="#b0542d" stroke-width="13"/>
+<text x="1080" y="380" fill="#b0542d" text-anchor="end" font-weight="600" font-size="13">-0.48</text>
+<text x="837" y="423" fill="#19334a" text-anchor="end" font-weight="400" font-size="14">政治制度</text>
+<line x1="944" y1="419" x2="858.9" y2="419" stroke="#b0542d" stroke-width="13"/>
+<text x="1080" y="423" fill="#b0542d" text-anchor="end" font-weight="600" font-size="13">-0.76</text>
+<text x="837" y="466" fill="#19334a" text-anchor="end" font-weight="400" font-size="14">执法司法</text>
+<line x1="944" y1="462" x2="856.5" y2="462" stroke="#b0542d" stroke-width="13"/>
+<text x="1080" y="466" fill="#b0542d" text-anchor="end" font-weight="600" font-size="13">-0.78</text>
+<text x="774" y="512" fill="#526777" text-anchor="start" font-weight="400" font-size="13">正负号表示沿主轴的相对方向，</text>
+<text x="774" y="535" fill="#526777" text-anchor="start" font-weight="400" font-size="13">不能据此推断个人立场。</text>
+<line x1="37" y1="568" x2="1060" y2="568" stroke="#e2ebec" stroke-width="1"/>
+<text x="38" y="594" fill="#526777" text-anchor="start" font-weight="400" font-size="14">空心点代表视频，实心点为同案均值。连线只表示案件归属。坐标按百分点计算，发言最少的两条视频仅有 17 和 28 条。</text>
+</g></svg>
