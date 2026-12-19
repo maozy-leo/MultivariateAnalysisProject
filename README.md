@@ -78,3 +78,11 @@ round1.npz 的每一行与一条非空评论或回复对应，按 comment_id 升
 - [标注工具](annotation/README.md)包含 API 标注、Codex 分批录入、校验和封装。运行依赖见 [requirements.txt](requirements.txt)。
 
 爬虫和 Codex 分批工具将新任务写到 work/，不会覆盖 data/ 的正式文件。
+
+## 多层级主成分分析（PCA）
+
+在相同的 12 案、28 条案情调查视频和 37,297 条发言中，比较单条发言、评论串、视频及案件层级的八项议题共变结构。各层级采用案件等权，并分别进行协方差与相关矩阵 PCA。
+
+发言级和有回复评论串的相关矩阵 PCA 前两维分别解释 33.8% 和 35.0%，二维压缩效果有限。视频层协方差 PCA 前两维解释 69.0%，相关矩阵方案为 54.7%；第一轴主要区分族裔、媒体关注与执法司法、政治制度的相对侧重。不同层级的方差来源不同，解释率不能直接作为优劣比较，也不能据此推断个人立场或族裔效应。
+
+[中文 PDF 报告](output/pdf/comment_pca.pdf) · [详细 README](output/tables/pca/README.md) · [分析代码](analysis/pca.py) · [结果汇总表](output/tables/pca/summary.csv) · [PCA 可视化](output/tables/pca/video.svg)
