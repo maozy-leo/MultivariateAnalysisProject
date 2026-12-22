@@ -98,3 +98,35 @@ round1.npz 的每一行与一条非空评论或回复对应，按 comment_id 升
 发言级和有回复评论串的相关矩阵 PCA 前两维分别解释 33.8% 和 35.0%，二维压缩效果有限。视频层协方差 PCA 前两维解释 69.0%，相关矩阵方案为 54.7%；第一轴主要区分族裔、媒体关注与执法司法、政治制度的相对侧重。不同层级的方差来源不同，解释率不能直接作为优劣比较，也不能据此推断个人立场或族裔效应。
 
 [中文 PDF 报告](output/pdf/comment_pca.pdf) · [详细 README](output/tables/pca/README.md) · [分析代码](analysis/pca.py) · [结果汇总表](output/tables/pca/summary.csv) · [PCA 可视化](output/tables/pca/video.svg)
+
+## 案件层次聚类
+
+在相同的 12 起案件、28 条案情调查视频和 37,297 条非空发言中，逐案汇总八项议题。主分析让案内每条发言等权，各议题单独排除不确定标签。每案作为一个叶节点，采用 $1-\operatorname{cor}(x_i,x_j)$ 比较两案的议题侧重，用平均连接法合并。受害者族裔只用于事后比较。
+
+JV、NT、TB 和 MG、RH、TH 在 45 棵树中分别有 40 次和 36 次独立成支。两组的公共安全提及率接近，前一组更常讨论执法司法与政治制度，后一组更常讨论族裔。主树切成六类时的完整分组只在 13 棵树中出现，视频内重抽评论串的复现率为 43.5%。六类切线用于读图，结果更支持局部的案件相似性。
+
+[中文 PDF 报告](output/pdf/case_clustering.pdf) · [LaTeX 源文件](output/pdf/case_clustering.tex) · [分析脚本](analysis/case_clustering.py) · [完整树状图](output/tables/clustering/dendrogram.svg)
+
+| 输出 | 内容 |
+|---|---|
+| [profiles.csv](output/tables/clustering/profiles.csv) | 逐项用视频内可判定发言数 $n$ 构造权重。video、sqrt、post 分别取 $1$、$\sqrt n$、$n$，提及率范围为 0 到 1 |
+| [cuts.csv](output/tables/clustering/cuts.csv) | 三种权重、五种相异度、三种连接方式，各切为 2 至 6 类。列出分组、单案类数、轮廓系数、树距离相关和族裔分组 ARI |
+| [branches.csv](output/tables/clustering/branches.csv) | 主树除根之外的每个内部节点。按完整成员集合统计复现次数，允许组内合并顺序改变 |
+| [main_cuts.csv](output/tables/clustering/main_cuts.csv) | 主分析各类数的诊断及全部 12 案分组完全一致的次数，忽略类别编号 |
+
+后两表中，threads 为按视频内原串数整串有放回重抽 1,000 次（随机种子 20261222），omit_video 为逐条删视频，one_per_case 为每案只留一条视频的全部 12,288 种选法。各列对应的 runs 列给出分母。这些检查衡量方法和样本敏感性，不能解释为显著性检验。
+
+在仓库根目录运行以下命令。脚本复用 PCA 的样本读取逻辑，生成表格、矢量图和 LaTeX 数值，再调用 LuaLaTeX 编译报告。需要 Python 3.10 及以上、LuaLaTeX、ctex 和 Fandol。图中文字默认使用 macOS 黑体，其他系统可将环境变量 `CLUSTER_FONT_LIGHT` 和 `CLUSTER_FONT_MEDIUM` 分别设为常规、粗体中文 TrueType 文件路径。
+
+```sh
+python -m pip install "numpy>=1.24,<3" "pandas>=2,<4" scipy scikit-learn "reportlab>=4"
+python analysis/case_clustering.py
+```
+
+只调整报告文字时，可在根目录单独编译。请保留 [图形文件](output/tables/clustering/dendrogram.pdf)和[数值文件](output/tables/clustering/results.tex)，数据变动后需同步复核正文解读。
+
+```sh
+build=$(mktemp -d)
+lualatex -halt-on-error -output-directory="$build" output/pdf/case_clustering.tex &&
+    cp "$build/case_clustering.pdf" output/pdf/
+```

@@ -1,0 +1,84 @@
+% !TeX program = lualatex
+% Refresh the figure and numerical results with analysis/case_clustering.py.
+\documentclass[UTF8,a4paper,zihao=-4,fontset=fandol]{ctexart}
+\usepackage[margin=24mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={公共交通案件评论议题的层次聚类}}
+\ctexset{section={format=\large\bfseries,beforeskip=11pt,afterskip=5pt},
+  subsection={format=\normalsize\bfseries,beforeskip=8pt,afterskip=3pt}}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{4pt}
+\linespread{1.15}
+\newcommand{\lead}[1]{\par\noindent\textbf{#1}\quad}
+\newenvironment{dataTable}{\par\smallskip\begingroup\centering\small
+  \renewcommand{\arraystretch}{1.23}}{\par\endgroup\smallskip}
+\IfFileExists{../tables/clustering/results.tex}
+  {\newcommand{\clusterpath}{../tables/clustering}}
+  {\newcommand{\clusterpath}{output/tables/clustering}}
+\input{\clusterpath/results.tex}
+\begin{document}
+\pagestyle{plain}
+\raggedbottom
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\begin{center}
+{\LARGE\bfseries 公共交通案件评论议题的层次聚类}
+\end{center}
+
+哪些案件的评论区关注相似的议题？样本涵盖 12 起公共交通案件、28 条案情调查视频和
+37,297 条非空发言。每案合并所有顶层评论和回复，发言等权。各议题的提及率以该项可判定的发言数为分母。保留全零发言，允许多项议题同时出现。
+
+\section{按议题的相对侧重聚类}
+用八项提及率组成案件向量 $x_i$。为了比较各案议题的相对侧重，采用相关距离
+\[
+  d_{ij}=1-\operatorname{cor}(x_i,x_j).
+\]
+这里的 Pearson 相关系数沿八个议题计算。采用平均连接法（average linkage），先计算两组之间所有案件对的平均距离，每次合并平均距离最小的两组。
+
+\begin{dataTable}
+\includegraphics[width=\linewidth]{\clusterpath/dendrogram.pdf}\par
+图 1\quad 案件聚类树与议题提及率。越靠右合并，议题侧重越相似。
+\end{dataTable}
+
+\lead{两组三案的差异}
+橙色分支（JV、NT、TB）和绿色分支（MG、RH、TH）的公共安全提及率相近，按案件等权平均分别为 \SafetyA\% 和 \SafetyB\%。
+前者更常讨论执法司法（\JusticeA\% 对 \JusticeB\%）和政治制度（\PoliticsA\% 对 \PoliticsB\%）。
+后者更常讨论族裔（\IdentityB\% 对 \IdentityA\%）。改变案内视频权重后，两组差异方向不变。三种权重下，政治制度提及率最高的三案始终是 JV、NT 和 TB。
+
+\lead{如何读六类切线}
+在本树的 2 至 6 类切分中，六类的平均轮廓系数最高（\SilhouetteSix，单案类记为 0）。
+此时 CW 和 JN 各自成类。JN 最后才与其他案件合并，其受害者责任审视提及率为 \ScrutinyJN\%，高于排名第二的 RY（\ScrutinyRY\%）。
+
+\newpage
+\section{哪些分支可以重复观察到？}
+以 JV、NT、TB 为例。只要树上有一个节点恰好包含这三案，就记为该分支出现一次，三案内部的合并顺序可以改变。这个标准无需指定类数，比考察三个案件在某次切分中是否同组更严格。
+
+案内视频权重分别取 $1$、$\sqrt{n}$ 和 $n$，其中 $n$ 是该视频在相应议题上的可判定发言数。对每种权重，比较欧氏、曼哈顿、标准化欧氏、余弦和相关五种相异度，分别采用最短、最长和平均连接法（single、complete、average），共得到 45 棵树。
+
+\begin{dataTable}
+表 1\quad 主分析中部分分支在不同方法和样本下的复现情况\par\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+分支 & 方法组合 & 每次删一条视频 & 重抽评论串 & 每案选一条视频 \\
+\midrule
+\BranchRows
+\bottomrule
+\end{tabular*}
+\end{dataTable}
+
+\noindent{\small 注：后三列固定主分析方法。逐条删除视频，共 28 次。各视频内按原串数有放回抽取整串评论，保留顶层与回复的关联，共重抽 1,000 次。每案只取一条视频时，穷举全部 $6\times 2^{11}=12{,}288$ 种选法。各方法使用同一批数据，表中频率仅描述敏感性。\par}
+
+\lead{三案分支稳定，组内顺序会变}
+JV、NT、TB 在三种连接方式下分别有 \TogetherSingle、\TogetherComplete{} 和 \TogetherAverage{} 次独立成支，每种共 15 次。图 1 中 NT 和 TB 先合并，随后 JV 加入。但 45 棵树中仅有 \NtTbCount{} 棵让 NT 和 TB 先成对。MG、RH、TH 在三种连接方式下各有 12 次成支，未成支的 9 次都使用了标准化欧氏距离。这说明是否把各议题缩放到相同方差会影响这一分支。
+
+\lead{对重抽样稳定的组合也会受权重影响}
+固定主分析方法重抽评论串时，JL 与 RY 有 \JlRyRepeat\% 的次数成对。但在视频等权的 15 棵树中，两案从未独立成对。IZ 与 NW 成对的次数也从视频等权的 \PairVideo{} 次升至发言等权的 \PairPost{} 次。NW 两条视频分别有 17 和 134 条发言，改用发言等权后，族裔议题提及率从 \NwVideo\% 升至 \NwPost\%。
+
+\section{与受害者族裔分组的关系}
+图 1 的两个三案分支都包含不同族裔的受害者。把每棵树切成三类，与亚裔、黑人、白人各 4 案的分组事后比较，调整兰德指数（ARI）介于 $\AriMin$ 和 $\AriMax$ 之间，中位数为 $\AriMedian$，接近随机分组的期望值 0。受害者族裔标签未参与聚类。
+
+完整六分类在 45 棵树中仅出现 \CountSix{} 次，重抽评论串时复现率为 \RepeatSix\%。因此，局部分支比固定的六类划分更值得关注。样本仅 12 案，频道、选片、年份和标注批次均可能影响结果，不能据此断言族裔效应存在或不存在。
+\end{document}
