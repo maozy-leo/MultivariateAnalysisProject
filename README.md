@@ -1,42 +1,54 @@
-# 受害者族裔、案件特异性与评论议题结构
+# 受害者族裔与评论议题结构
 
-应用多元统计分析课程项目。不同受害者族裔的案件中，公众关注的议题有何差异？同一族裔组内，不同案件的评论有多相似？
+应用多元统计分析课程项目。受害者族裔不同，评论中各议题的提及率是否有差异？同一族裔组内的案件之间又相差多少？
 
-[阅读报告与数学附录](output/pdf/comment_mixed_model.pdf) · [LaTeX 源文件](output/pdf/comment_mixed_model.tex) · [分析代码](analysis/) · [结果表](output/tables/)
+[中文报告与方法附录](output/pdf/linear_mixed_model.pdf) · [英文分析结果](output/linear_mixed_model.md) · [R Markdown 源文件](analysis/linear_mixed_model.Rmd)
 
-## 样本与结论
+## 样本与结果
 
-分析选取 12 起公共交通案件的 28 条案情调查视频，亚裔、黑人和白人受害者各 4 案。将 23,644 条非空顶层评论和 13,653 条非空回复同等纳入，共 37,297 条发言。每条发言可以涉及多个议题。原标注中的愤怒属于情绪，其余八项进入模型。每个不确定标签单独按缺失处理。
-
-多元线性混合模型以受害者族裔组为固定效应，案件和案内视频各有一个八维随机截距。三组分别估计评论层残差协方差。使用最大似然估计（MLE），各似然比检验在相应零模型下用 1,999 次参数自助模拟校准。
-
-- 三组的平均议题提及率和相对侧重均未检出显著差异（$p=0.8905$、$0.8335$）。控制案件和视频后，议题间的残差相关结构存在组间差异（$p=0.0005$）。
-- 同组案件间的变异大于族裔组间变异。只比较这两项时，案件占 **85.8%**。若分母还包括视频和评论层变异，案件占 **3.63%**。
-- 只有 12 起独立案件。结论描述样本中的关联，不能据此推断受害者族裔的因果效应。
+- **模型选择**　12 起公共交通案件涉及 28 条案情调查视频。亚裔、黑人和白人受害者各 4 案。将 23,644 条非空顶层评论与 13,653 条回复同等纳入，保留 297,018 个已知议题标签。用 `lme4` 拟合九种协方差结构，限制 AIC 最低的 DU 模型采用对角案件协方差、非结构化视频协方差和各族裔组独立估计的非结构化评论协方差。
+- **族裔组间差异**　基于 DU 的两项 Wald 检验均未在 5% 水平上检出组间差异。平均提及率和中心化议题侧重的参数自助法 $p$ 值分别为 0.5432 和 0.7208。每组仅 4 案，未检出差异不能证明三组相同。
+- **样本变异**　35,982 条评论的八项标签全部已知。评论等权和案件等权时，案件间差异分别占总变异的 2.06% 和 4.48%。若仅比较组内案件间与族裔组间两项，案件份额分别为 72.93% 和 86.96%。每个族裔组均有 4 案，案件等权自然保证族裔等权。该分解是样本描述，不对份额做显著性检验。
 
 ## 复现分析
 
-需要 Python 3.10 及以上、NumPy、SciPy、支持 C++17 的编译器和 Eigen 头文件。在仓库根目录运行
+[分析脚本](analysis/linear_mixed_model.Rmd)需要 R 和 `lme4`、`knitr`、`rmarkdown`，以及 Pandoc。内嵌的数据读取代码使用 Python 3.10 及以上和 NumPy，只读连接 SQLite 并匹配 NPZ 标签。拟合、优化、Wald 统计量、自助法和样本分解均使用 R。运行脚本只更新英文分析结果和统计输出，无需安装 TeX。
 
-```sh
-python3 -m pip install -r requirements.txt
-sh analysis/run.sh
+在项目根目录启动 R 并运行以下代码。设置 `CODEX_WORK_DIR` 可指定项目外的临时目录，`PYTHON` 可指定 Python 解释器，`LME4_WORKERS` 控制并行进程数，默认值为 4。
+
+```r
+work <- path.expand(Sys.getenv("CODEX_WORK_DIR", "~/.codex/analysis"))
+dir.create(work, recursive = TRUE, showWarnings = FALSE)
+rmarkdown::render(
+    "analysis/linear_mixed_model.Rmd",
+    output_dir = "output",
+    intermediates_dir = normalizePath(work),
+    params = list(rerun_bootstrap = FALSE)
+)
 ```
 
-脚本在常见系统路径或 RcppEigen 中查找 Eigen。可用 `EIGEN_INCLUDE` 指定包含 `Eigen/Dense` 的目录，用 `PYTHON` 和 `CXX` 指定解释器及编译器。中间矩阵、动态库和模拟统计量默认写入 `~/.codex/analysis/` 下的独立目录。可用 `CODEX_WORK_DIR` 指定项目外的工作目录。
+默认重新拟合九个候选模型和两个受限 DU 模型，核对样本、观测统计量及受限似然后，用保存的每次模拟统计量重新计算超越次数。每个零假设有 9,999 次模拟。将 `rerun_bootstrap` 设为 `TRUE` 会用 R 的随机数流重新模拟并逐次拟合，运行时间较长，所得数值会有蒙特卡洛波动。
 
-运行时只读现有数据库、标注矩阵和视频清单，不调用采集或标注服务。脚本完成后更新以下六张表。PDF 由 LaTeX 源文件单独编译，文中的数值不会随脚本运行自动替换。
-
-| 结果表 | 内容 |
+| 输出 | 内容 |
 |---|---|
-| [rates.csv](output/tables/rates.csv) | 三组的八项提及率估计，单位为百分比 |
-| [covariances.csv](output/tables/covariances.csv) | 各层协方差与相关矩阵的上三角，含对角线 |
-| [tests.csv](output/tables/tests.csv) | 五项检验的对数似然、似然比统计量、模拟临界值、超越次数及 $p$ 值 |
-| [variance.csv](output/tables/variance.csv) | 第一行为全样本方差分解，其余 12 行按案件逐一剔除后重拟合 |
-| [case_profiles.csv](output/tables/case_profiles.csv) | 各案样本量与按视频等权计算的原始提及率 |
-| [video_distances.csv](output/tables/video_distances.csv) | 同案和异案视频的均方根差及组内精确置换检验 |
+| [comparison.csv](output/tables/comparison.csv) | 九个模型的协方差参数个数、REML 对数似然、限制 AIC 和差值 |
+| [du_wald.csv](output/tables/du_wald.csv) | 两项 Wald 统计量、自由度、模拟次数、超越次数和自助法概率 |
+| [du_bootstrap.rds](output/tables/du_bootstrap.rds) | 两列模拟统计量及核对样本和模型所需的信息 |
+| [variance.csv](output/tables/variance.csv) | 两种权重下的样本离差矩阵迹和百分比 |
 
-[样本匹配](analysis/model_io.py)按视频 ID 和评论 ID 联查。[似然计算](analysis/ml.cpp)按视频和缺失模式汇总，逐层积分消去随机效应。[估计与检验](analysis/ml_fit.py)执行多起点拟合、逐案剔除和参数自助法，基础随机种子为 `20261218`。[视频相似性检验](analysis/case_similarity.py)直接使用原始提及率，穷举 152,806,500 种组内划分。
+## 单独编译中文报告
+
+[LaTeX 源文件](output/pdf/linear_mixed_model.tex)包含正文、结果表和方法附录，可直接用 LuaLaTeX 编译，需要 ctex 和 Fandol 字体。报告中的数值独立保存在源文件中。如果重新分析后数值有变，需同步修改正文与表格。在项目根目录运行以下命令，编译中间文件保留在项目外。
+
+```sh
+base=${CODEX_WORK_DIR:-"$HOME/.codex/analysis"}
+mkdir -p "$base"
+build=$(mktemp -d "$base/report.XXXXXXXX")
+tex=output/pdf/linear_mixed_model.tex
+lualatex -halt-on-error -output-directory="$build" "$tex" &&
+    lualatex -halt-on-error -output-directory="$build" "$tex" &&
+    cp "$build/linear_mixed_model.pdf" output/pdf/
+```
 
 ## 数据与标注
 

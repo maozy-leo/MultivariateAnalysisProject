@@ -1,0 +1,222 @@
+% !TeX program = lualatex
+% Standalone report. Compile with LuaLaTeX.
+\documentclass[UTF8,a4paper,zihao=-4,fontset=fandol]{ctexart}
+\usepackage[margin=24mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={受害者族裔与评论议题结构}}
+\ctexset{section={format=\large\bfseries,beforeskip=11pt,afterskip=5pt},
+  subsection={format=\normalsize\bfseries,beforeskip=8pt,afterskip=3pt}}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{4pt}
+\linespread{1.15}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\N}{\mathcal N}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\lead}[1]{\par\noindent\textbf{#1}\quad}
+\newenvironment{dataTable}{\par\smallskip\begingroup\centering\small
+  \renewcommand{\arraystretch}{1.23}}{\par\endgroup\smallskip}
+\begin{document}
+\pagestyle{plain}
+\raggedbottom
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\begin{center}
+{\LARGE\bfseries 受害者族裔与评论议题结构}
+\end{center}
+
+本研究比较受害者族裔组间及组内案件间的评论议题差异。
+样本来自 YouTube 上 12 起公共交通案件的 28 条案情调查视频，亚裔、黑人和白人受害者各 4 案。
+共纳入 37,297 条非空发言，包括 23,644 条顶层评论和 13,653 条回复。
+
+\section{多元线性混合模型}
+每条发言可同时涉及多个议题。八个二元标签依次表示关怀、责任审视、执法司法、族裔议题、媒体关注、集体行动、政治制度和公共安全。
+用 $Y_{ijk}$ 表示案件 $i$、视频 $j$ 下第 $k$ 条发言的标签向量，$g(i)$ 表示受害者族裔组。采用高斯线性混合模型近似描述这些指标的均值与协方差。
+\[
+\begin{aligned}
+Y_{ijk}&=\beta_{g(i)}+u_i+v_{ij}+\varepsilon_{ijk},\\
+u_i&\sim\N_8(0,C),\qquad v_{ij}\sim\N_8(0,V),\qquad
+\varepsilon_{ijk}\sim\N_8(0,E_{g(i)}).
+\end{aligned}
+\]
+$\beta_g$ 是该组八个议题的平均提及率。案件和案内视频各有一个八维随机截距。
+不同层次的随机项相互独立，同层不同单位间也独立。$C,V$ 由三组共用，评论层的三个 $E_g$ 各为非结构化矩阵。拟合时保留部分标注的发言，共使用 297,018 个已知标签。
+
+\section{协方差结构选择}
+两个字母依次表示案件层和视频层结构。球形（S）、对角（D）、非结构化（U）矩阵分别有 1、8、36 个自由参数。用 \texttt{lme4} 的模块化接口做限制最大似然估计（REML）。
+九个模型使用相同的观测和固定效应，以 $\mathrm{AIC}_R=-2\ell_R+2K$ 排序，$K$ 仅计协方差参数。
+
+\begin{dataTable}
+表 1\quad 九种协方差结构\par\smallskip
+\begin{tabular*}{0.90\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+模型 & $K$ & REML 对数似然 & $\mathrm{AIC}_R$ & $\Delta\mathrm{AIC}_R$ \\
+\midrule
+\textbf{DU} & 152 & $-48207.89$ & 96719.77 & 0.00 \\
+DD & 124 & $-48242.24$ & 96732.48 & 12.71 \\
+UU & 180 & $-48187.88$ & 96735.76 & 15.99 \\
+SU & 145 & $-48226.73$ & 96743.46 & 23.69 \\
+UD & 152 & $-48223.22$ & 96750.45 & 30.67 \\
+SD & 117 & $-48260.44$ & 96754.87 & 35.10 \\
+DS & 117 & $-48268.28$ & 96770.56 & 50.79 \\
+US & 145 & $-48249.68$ & 96789.36 & 69.59 \\
+SS & 110 & $-48288.76$ & 96797.51 & 77.74 \\
+\bottomrule
+\end{tabular*}
+\end{dataTable}
+
+\lead{模型选择}DU 的 $\mathrm{AIC}_R$ 最低，比次优的 DD 低 12.71。后续检验采用 DU。
+该模型允许各议题的案件方差不同，案件层跨议题协方差为零，视频层保留议题之间的相关性。
+
+\newpage
+\section{组间差异检验}
+在 DU 模型下，第一项检验比较各组的八个平均提及率。第二项检验先减去每组八项提及率的平均值，允许各组整体水平不同，比较议题的相对侧重。令 $H=I_8-\one\one^\top/8$，
+\[
+ H_{01}\colon\ \beta_1=\beta_2=\beta_3,\qquad
+ H_{02}\colon\ H\beta_1=H\beta_2=H\beta_3.
+\]
+将三个组均值堆叠为 $\beta$。用 $L$ 表示独立的组间对比，$\widehat K_\beta$ 表示固定效应估计的协方差。两项检验采用同一形式的 Wald 统计量，
+\[
+ W=(L\hat\beta)^\top(L\widehat K_\beta L^\top)^{-1}(L\hat\beta),
+ \qquad \mathrm{df}=\operatorname{rank}(L).
+\]
+平均提及率检验有 $2\times 8=16$ 个独立对比。每组中心化后保留 7 个独立的议题对比，相对侧重检验有 $2\times 7=14$ 个自由度。每项检验均用 9,999 次参数自助模拟计算 $p$ 值。
+
+\begin{dataTable}
+表 2\quad 组间 Wald 检验\par\smallskip
+\begin{tabular*}{0.90\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+零假设 & $W$ & 自由度 & 超越次数 $M$ & $p_{\rm boot}$ \\
+\midrule
+$H_{01}$ 平均提及率 & 17.7701 & 16 & 5,431 & 0.5432 \\
+$H_{02}$ 相对侧重 & 11.9651 & 14 & 7,207 & 0.7208 \\
+\bottomrule
+\end{tabular*}
+\end{dataTable}
+在 $5\%$ 水平上，两项检验均未检出组间差异。每组仅有 4 起案件，结果仍不能排除总体中存在差异的可能。
+
+\section{样本方差分解}
+使用 35,982 条标签齐全的评论，分别按评论等权和案件等权分解样本变异。表 3 中每个矩阵的迹是八个议题在相应层次上的加权离差平方和，占比为该层的迹除以总迹。四个层次的变异之和等于样本总变异。
+
+\begin{dataTable}
+表 3\quad 分层变异及占比\par\smallskip
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{评论等权} & \multicolumn{2}{c}{案件等权}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+变异来源 & 矩阵迹 & 占比（\%） & 矩阵迹 & 占比（\%）\\
+\midrule
+族裔组间 & 0.00670 & 0.76 & 0.00604 & 0.67 \\
+组内案件间 & 0.01804 & 2.06 & 0.04026 & 4.48 \\
+案内视频间 & 0.00716 & 0.82 & 0.00693 & 0.77 \\
+视频内评论间 & 0.84559 & 96.37 & 0.84463 & 94.07 \\
+\midrule
+合计 & 0.87748 & 100.00 & 0.89786 & 100.00 \\
+\bottomrule
+\end{tabular*}
+\end{dataTable}
+
+两种权重下，变异主要来自同一视频内的不同评论。若只比较族裔组间和组内案件间两项，案件所占份额在评论等权时为 72.93\%，在案件等权时为 86.96\%。这些比例描述样本中的差异，不对两项变异的大小关系作统计推断。
+
+\clearpage
+\appendix
+\begin{center}
+{\Large\bfseries 附录\quad 分析方法}
+\end{center}
+
+\section{R 包与接口}
+为保留部分标注的发言，先按视频和标签缺失模式汇总已知分量，再将变换后的响应与设计矩阵传给 \texttt{lme4}。拟合时保留视频内离差信息，并分别估计三个族裔组的评论层协方差。
+
+\begin{dataTable}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lp{0.64\linewidth}@{}}
+\toprule
+接口 & 用途 \\
+\midrule
+\texttt{lme4::lFormula} & 构造组别固定效应及案件、视频随机效应的设计矩阵。\\
+\texttt{lme4::mkLmerDevfun} & 构造 REML 目标函数，提取固定效应估计及其协方差。\\
+\texttt{stats::optim} & 从六个起点出发，用 L-BFGS-B 优化协方差参数。\\
+\texttt{parallel::mclapply} & 并行拟合候选模型、受限模型及自助样本。\\
+\bottomrule
+\end{tabular*}
+\end{dataTable}
+
+\section{参数自助法（Bootstrap）}
+\lead{零模型拟合}对表 2 的两项检验分别拟合受限模型。令 $\mu$ 为八维共同均值，$a_2,a_3$ 为标量，$\one$ 为八维全一向量。两组约束分别为
+\[
+\begin{aligned}
+ H_{01}\colon\quad &\beta_1=\beta_2=\beta_3=\mu,\\
+ H_{02}\colon\quad &\beta_1=\mu,\quad
+ \beta_2=\mu+a_2\one,\quad \beta_3=\mu+a_3\one .
+\end{aligned}
+\]
+两个零模型分别有 8 个和 10 个均值参数，均保留 DU 结构。对每个零模型，用 REML 重新估计各层协方差。以下用下标 $0$ 表示当前零模型的拟合结果。
+
+\lead{分层模拟}每次模拟独立生成 12 个案件效应、28 个视频效应和每条发言的残差，
+\[
+ u_i^*\sim\N_8(0,\hat C_0),\qquad v_{ij}^*\sim\N_8(0,\hat V_0),\qquad
+ \varepsilon_{ijk}^*\sim\N_8(0,\hat E_{0,g(i)}).
+\]
+同案发言共享 $u_i^*$，同一视频内的发言还共享 $v_{ij}^*$。按
+$Y_{ijk}^*=\hat\beta_{0,g(i)}+u_i^*+v_{ij}^*+\varepsilon_{ijk}^*$ 生成连续响应，保留原有的评论数和标签缺失位置。模拟沿用高斯工作模型，不把响应取整为二元标签。
+
+\lead{重拟合与计数}对每组模拟数据放开均值约束，仍用 DU 模型做 REML 拟合。将本次估计的 24 个均值及其协方差代入正文的 Wald 公式，用与观测数据相同的对比矩阵 $L$ 计算 $W_b^*$。每项检验各重复 $B=9{,}999$ 次，
+\[
+ M=\sum_{b=1}^{B}\mathbf{1}\{W_b^*\geq W_{\rm obs}\},\qquad
+ p_{\rm boot}=\frac{M+1}{B+1}.
+\]
+两项检验分别有 5,431 次和 7,207 次达到或超过各自的观测值。代入上式得到
+\[
+ p_1=\frac{5{,}431+1}{10{,}000}=0.5432,\qquad
+ p_2=\frac{7{,}207+1}{10{,}000}=0.7208.
+\]
+脚本默认校验样本和拟合结果后，读取已保存的模拟统计量重新计数。
+
+\clearpage
+\section{方差分解的权重}
+\subsection{两种加权方案}
+表 3 只使用八项标签齐全的 $N=35{,}982$ 条评论。记 $n_g$、$n_i$、$n_{ij}$ 分别为族裔组 $g$、案件 $i$ 和该案视频 $j$ 的完整评论数。每案只属于一个族裔组。两种方案都从单条评论的权重 $w_{ijk}$ 出发，逐层相加得到各视频、案件和族裔组的总权重。
+
+\begin{dataTable}
+\renewcommand{\arraystretch}{1.65}
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+统计单位 & 评论等权 & 案件等权 \\
+\midrule
+评论 $k$（案 $i$、视频 $j$） & $1/N$ & $1/(12n_i)$ \\
+视频 $j$（案 $i$） & $n_{ij}/N$ & $n_{ij}/(12n_i)$ \\
+案件 $i$ & $n_i/N$ & $1/12$ \\
+族裔组 $g$ & $n_g/N$ & $4/12=1/3$ \\
+\bottomrule
+\end{tabular*}
+\end{dataTable}
+
+\lead{评论等权}每条评论在总均值中的权重相同。评论最多的案件有 19,830 条完整评论，该案占全部权重的 $19{,}830/35{,}982\approx 55.11\%$。
+
+\lead{案件等权}每个案件占 $1/12$，即约 $8.33\%$。每组恰有 4 个案件，因此三组自然等权。每案的权重由该案的完整评论平分，案内各视频的权重与其完整评论数成正比。
+
+\subsection{各层加权均值}
+记评论 $r=(i,j,k)$ 的八维标签向量为 $y_r$。任意评论集合 $A$ 的总权重和加权均值为
+\[
+ W_A=\sum_{r\in A}w_r,\qquad
+ \bar y_A=\frac{\sum_{r\in A}w_r y_r}{W_A}.
+\]
+两种方案下，同一案件内各条评论的权重相同，故案件均值 $\bar y_i$ 不变。区别在于如何合并案件。以族裔组 $g$ 为例，令 $\mathcal I_g$ 为组内四个案件的集合，
+\[
+ \bar y_g^{\,\text{评论等权}}=\sum_{i\in\mathcal I_g}\frac{n_i}{n_g}\bar y_i,
+ \qquad
+ \bar y_g^{\,\text{案件等权}}=\frac14\sum_{i\in\mathcal I_g}\bar y_i .
+\]
+
+\subsection{变异占比}
+对每条评论，依次取全样本、族裔组、案件、视频的加权均值和评论本身，记为
+$m_{r0},\ldots,m_{r4}$。令 $d_{r\ell}=m_{r\ell}-m_{r,\ell-1}$。表 3 的四行按这一顺序计算，
+\[
+ S_\ell=\sum_r w_r d_{r\ell}d_{r\ell}^{\top},\qquad
+ \rho_\ell=\frac{\tr(S_\ell)}{\sum_{h=1}^4\tr(S_h)},\qquad
+ q=\frac{\tr(S_2)}{\tr(S_1)+\tr(S_2)} .
+\]
+$\rho_\ell$ 衡量该层占全部变异的比例，$q$ 只比较案件与族裔两项。案件等权时，案件占总变异的 $4.48\%$，在案件与族裔两项之和中占 $86.96\%$。
+
+\end{document}

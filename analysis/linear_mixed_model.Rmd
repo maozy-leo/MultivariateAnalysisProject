@@ -1,0 +1,721 @@
+---
+title: "Discussion topics across victim groups"
+lang: en
+params:
+  rerun_bootstrap: false
+output:
+  md_document:
+    variant: markdown+tex_math_dollars+pipe_tables-simple_tables-multiline_tables-grid_tables
+---
+
+# Discussion topics across victim groups
+
+```{r setup, include=FALSE}
+suppressPackageStartupMessages(library(lme4))
+project <- normalizePath("..", mustWork = TRUE)
+stopifnot(file.exists(file.path(project, "data/transit/round1.npz")))
+out <- file.path(project, "output")
+tables <- file.path(out, "tables")
+dir.create(tables, recursive = TRUE, showWarnings = FALSE)
+base <- path.expand(Sys.getenv("CODEX_WORK_DIR", "~/.codex/analysis"))
+dir.create(base, recursive = TRUE, showWarnings = FALSE)
+base <- normalizePath(base, mustWork = TRUE)
+stopifnot(!startsWith(paste0(base, "/"), paste0(project, "/")))
+work <- tempfile("linear-mixed-", tmpdir = base)
+stopifnot(dir.create(work))
+workers <- as.integer(Sys.getenv("LME4_WORKERS", "4"))
+stopifnot(workers >= 1L)
+
+# The embedded reader joins the SQLite and NPZ inputs. All fitting is in R.
+python <- Sys.getenv("PYTHON", "python3")
+if (!nzchar(Sys.getenv("PYTHON")) &&
+    system2(python, c("-c", shQuote("import numpy")), stdout = FALSE, stderr = FALSE) != 0L) {
+    runtime <- "~/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3"
+    if (file.exists(runtime)) python <- path.expand(runtime)
+}
+reader <- file.path(work, "load_data.py")
+input <- file.path(work, "input.txt")
+writeLines(knitr::knit_code$get("read-labels"), reader)
+status <- system2(python, c("-B", shQuote(c(reader, project, input))),
+                  stdout = file.path(work, "sample.log"))
+if (status != 0) stop("Could not read the sample. Check PYTHON and NumPy.")
+rows <- as.matrix(read.table(input, colClasses = "integer"))
+stopifnot(nrow(rows) == 37297L, sum(rows[, -(1:3)] >= 0) == 297018L)
+```
+
+```{r helpers, ref.label=c("reml-functions", "bootstrap-functions"), include=FALSE}
+```
+
+We compare eight discussion topics across three victim groups in 12 public
+transit cases. The analysis treats top-level comments and replies alike.
+It uses 297,018 observed labels from 37,297 comments on 28 videos.
+
+## Covariance selection
+
+We fit nine multivariate linear mixed models by REML using the modular
+interface of `lme4`. Each comment has a vector of topic indicators
+$Y_{ijk}=\beta_{g(i)}+u_i+v_{ij}+\varepsilon_{ijk}$.
+Case and video random intercepts have covariances $C$ and $V$. Residuals
+have a separate unstructured covariance $E_g$ in each group. The Gaussian
+working model treats these random terms as independent across units and levels.
+We use the known components of each response, including partially labeled comments.
+The two letters identify the case and video covariance structures, respectively.
+S denotes spherical, D diagonal and U unstructured. We use
+$\mathrm{AIC}_R = -2\ell_R + 2K$, where $K$ counts the free covariance parameters.
+
+```{r comparison, echo=FALSE}
+group_data <- prepare_data(rows)
+fits <- parallel_map(specs, function(s) fit_model(group_data, s), workers)
+results <- data.frame(
+    model = names(fits),
+    k_cov = vapply(specs, function(s) s$k, numeric(1)),
+    logLik_REML = -vapply(fits, function(f) f$nll, numeric(1)),
+    row.names = NULL
+)
+results$AIC_REML <- 2 * (results$k_cov - results$logLik_REML)
+results$delta_AIC <- results$AIC_REML - min(results$AIC_REML)
+results <- results[order(results$AIC_REML), ]
+stopifnot(nrow(results) == 9L, results$model[1] == "DU")
+du <- fits[["DU"]]
+knitr::kable(
+    results[c("model", "k_cov", "logLik_REML", "AIC_REML", "delta_AIC")],
+    col.names = c("Model", "Covariance parameters", "REML logLik", "AIC", "ΔAIC"),
+    digits = 2, row.names = FALSE, format = "pipe"
+)
+```
+
+**We select DU for subsequent analyses.** Its AIC is
+`r sprintf("%.2f", results$delta_AIC[2])` points below the next best model,
+`r results$model[2]`. DU uses a diagonal case covariance and an unstructured
+video covariance.
+
+## Wald tests under DU
+
+Let $\beta_g$ contain the eight mean topic mention rates for victim group $g$.
+The matrix $H=I_8-\mathbf{1}\mathbf{1}^{\top}/8$ subtracts each group's average
+across topics.
+
+- **Mean rates** $H_{01}\colon \beta_1=\beta_2=\beta_3$.
+- **Centered profiles** $H_{02}\colon H\beta_1=H\beta_2=H\beta_3$.
+
+Stack the three vectors in $\beta$. For each null, let $L$ contain independent
+contrasts comparing group 1 with groups 2 and 3. With
+$\widehat V=\widehat{\mathrm{Var}}(\hat\beta)$ from the full DU fit,
+
+$$
+W=(L\hat\beta)^\top(L\widehat V L^\top)^{-1}(L\hat\beta),
+\qquad \mathrm{df}=\mathrm{rank}(L).
+$$
+
+Centering leaves seven independent topic contrasts per group comparison,
+so the degrees of freedom fall from $2\times8=16$ to $2\times7=14$.
+
+For each null, we simulated $B=9{,}999$ Gaussian samples from its constrained
+REML fit, preserving the case and video structure and missing labels. We
+refit the full DU model by REML to each sample and counted how often
+$W_b^*\ge W_{\mathrm{obs}}$.
+
+$$
+p_{\mathrm{boot}}=\frac{1+\sum_{b=1}^{B}\mathbf{1}\{W_b^*\ge W_{\mathrm{obs}}\}}{B+1}.
+$$
+
+```{r wald-tests, echo=FALSE}
+tests <- du_hypotheses()
+W <- vapply(tests, function(h) wald(du$beta, du$vcov, h$L), numeric(1))
+df <- vapply(tests, function(h) qr(h$L)$rank, integer(1))
+nulls <- parallel_map(tests, function(h) fit_model(group_data, specs$DU, h$basis), workers)
+for (k in names(tests)) {
+    stopifnot(max(abs(tests[[k]]$L %*% nulls[[k]]$beta)) < 1e-9)
+}
+
+# Recount exceedances using the individual simulated statistics. A new R
+# run uses its own random number stream and replaces the saved draws.
+B <- 9999L
+cache <- file.path(tables, "du_bootstrap.rds")
+input_id <- unname(tools::md5sum(input))
+null_nll <- vapply(nulls, function(f) f$nll, numeric(1))
+refresh <- params$rerun_bootstrap || !file.exists(cache)
+if (refresh) {
+    boot <- list(input = input_id, observed = W, null_nll = null_nll,
+                 generator = "Gaussian DU bootstrap in R",
+                 W = simulate_wald(group_data, nulls, tests, B, workers))
+} else {
+    boot <- readRDS(cache)
+}
+stopifnot(identical(boot$input, input_id), identical(colnames(boot$W), names(tests)),
+          nrow(boot$W) == B, all(is.finite(boot$W)), all(boot$W >= 0),
+          max(abs(boot$observed - W)) < 1e-4, max(abs(boot$null_nll - null_nll)) < 1e-5)
+exceed <- colSums(sweep(boot$W, 2, W, ">="))
+p_boot <- (1 + exceed) / (B + 1)
+wald_results <- data.frame(model = "DU", hypothesis = names(tests), W, df, B,
+                           exceed, p_boot, row.names = NULL)
+if (refresh) saveRDS(boot, cache)
+knitr::kable(
+    data.frame(test = c("Mean rates", "Centered profiles"), W, df,
+               exceed, p_boot),
+    col.names = c("Test", "Wald W", "df", "Exceedances", "Bootstrap p"),
+    digits = 4, row.names = FALSE, format = "pipe"
+)
+```
+
+At the 5% level, neither test detected a group difference in the 12 cases.
+
+## Exact sample variance decomposition
+
+```{r sample-weights, include=FALSE}
+complete_rows <- rows[rowSums(rows[, -(1:3)] < 0) == 0, , drop = FALSE]
+y <- complete_rows[, -(1:3), drop = FALSE]
+group_id <- as.integer(factor(complete_rows[, 1]))
+case_id <- as.integer(factor(complete_rows[, 2]))
+video_id <- as.integer(factor(complete_rows[, 3]))
+case_sizes <- tabulate(case_id)
+w_comment <- rep(1 / nrow(y), nrow(y))
+w_case <- 1 / (length(case_sizes) * case_sizes[case_id])
+
+# Check nesting and the group weights induced by equal case weights.
+stopifnot(length(case_sizes) == 12L, max(video_id) == 28L,
+          all(group_id == group_id[match(case_id, case_id)]),
+          all(case_id == case_id[match(video_id, video_id)]),
+          max(abs(rowsum(w_case, group_id) - 1 / 3)) < 1e-10)
+```
+
+We use the `r format(nrow(y), big.mark = ",")` comments with all eight topic
+labels observed. Let $N$ be their total count. We compare two ways to weight
+comment $r$ in case $i$.
+
+- **Equal comment weights** assign $w_r=1/N$ to each comment.
+- **Equal case weights** assign $w_r=1/(12n_i)$ to each of the $n_i$
+  complete comments in case $i$. Each case receives weight $1/12$.
+  Since each ethnic group has four cases, equal case weights give each
+  group the same total weight of $4/12=1/3$.
+
+For comment $r$, let $m_{r,0},\ldots,m_{r,4}$ be the weighted overall mean
+$\bar y_w$, its group mean, case mean, video mean and observed vector $y_r$.
+Write $d_{r,\ell}=m_{r,\ell}-m_{r,\ell-1}$. Each change sums to zero within
+its parent unit under the same weights, so the cross terms vanish exactly.
+
+$$
+S_T = \sum_r w_r(y_r-\bar y_w)(y_r-\bar y_w)^\top
+= \sum_{\ell=1}^4 S_\ell,
+\qquad S_\ell = \sum_r w_r d_{r,\ell}d_{r,\ell}^\top.
+$$
+
+Each share is $\operatorname{tr}(S_\ell)/\operatorname{tr}(S_T)$.
+
+```{r variance-decomposition, echo=FALSE}
+sample_scatter <- function(y, w, group_id, case_id, video_id) {
+    stopifnot(length(w) == nrow(y), all(w > 0), abs(sum(w) - 1) < 1e-10)
+    # Map each weighted mean back to the comments in that unit.
+    unit_mean <- function(id) {
+        means <- rowsum(y * w, id) / as.numeric(rowsum(w, id))
+        means[id, , drop = FALSE]
+    }
+    overall <- colSums(y * w)
+    group <- unit_mean(group_id)
+    case <- unit_mean(case_id)
+    video <- unit_mean(video_id)
+    scatter <- function(delta) crossprod(delta * sqrt(w))
+    parts <- list(
+        group = scatter(sweep(group, 2, overall)),
+        case = scatter(case - group),
+        video = scatter(video - case),
+        comment = scatter(y - video)
+    )
+    total <- scatter(sweep(y, 2, overall))
+    stopifnot(max(abs(Reduce("+", parts) - total)) < 1e-10)
+    c(parts, list(total = total))
+}
+
+by_comment <- sample_scatter(y, w_comment, group_id, case_id, video_id)
+by_case <- sample_scatter(y, w_case, group_id, case_id, video_id)
+comment_trace <- vapply(by_comment, trace, numeric(1))
+case_trace <- vapply(by_case, trace, numeric(1))
+case_share <- function(x) x["case"] / (x["group"] + x["case"])
+
+variance <- data.frame(
+    source = c("Between victim groups", "Cases within groups", "Videos within cases",
+               "Comments within videos", "Total"),
+    comment_trace, comment_pct = 100 * comment_trace / comment_trace["total"],
+    case_trace, case_pct = 100 * case_trace / case_trace["total"],
+    row.names = NULL
+)
+knitr::kable(
+    variance,
+    col.names = c("Source", "Equal comment weights (trace)", "Share (%)",
+                  "Equal case weights (trace)", "Share (%)"),
+    digits = c(0, 5, 2, 5, 2), row.names = FALSE, format = "pipe"
+)
+```
+
+Most variation occurs among comments on the same video. Of the combined
+group and case variation, cases account for
+`r sprintf("%.2f%%", 100 * case_share(comment_trace))` with equal comment weights
+and `r sprintf("%.2f%%", 100 * case_share(case_trace))` with equal case weights.
+
+```{r export-results, include=FALSE}
+write.csv(results, file.path(tables, "comparison.csv"), row.names = FALSE)
+write.csv(wald_results, file.path(tables, "du_wald.csv"), row.names = FALSE)
+write.csv(variance, file.path(tables, "variance.csv"), row.names = FALSE)
+```
+
+```{r reml-functions, include=FALSE, eval=FALSE}
+topics <- c("care", "victim_scrutiny", "justice", "identity", "attention",
+            "mobilization", "politics", "safety")
+groups <- c("亚裔", "黑人", "白人")
+p <- length(topics)
+identity_p <- diag(p)
+lower <- lower.tri(identity_p, diag = TRUE)
+trace <- function(x) sum(diag(x))
+logdet_chol <- function(ch) 2 * sum(log(diag(ch)))
+
+# Each group's videos are stacked in video-major order. We retain the sum
+# and uncentered cross-product for each video x missingness pattern.
+prepare_group <- function(rows) {
+    video <- match(rows[, 3], unique(rows[, 3]))
+    case <- match(rows[, 2], unique(rows[, 2]))
+    y <- rows[, -(1:3), drop = FALSE]
+    known <- y >= 0
+    stopifnot(all(rowSums(known) > 0))
+    # Placeholder entries receive zero precision in compress_group.
+    y[!known] <- 0
+    rates <- colSums(y) / colSums(known)
+    scales <- sqrt(pmax(rates * (1 - rates), 0.002))
+    pattern <- drop(known %*% 2^(0:(p - 1)))
+    mask <- match(pattern, unique(pattern))
+    observed <- lapply(split(seq_len(nrow(y)), mask), function(i) which(known[i[1], ]))
+    nv <- max(video)
+    vc <- case[match(seq_len(nv), video)]
+    stopifnot(all(vc[video] == case), all(tabulate(vc) >= 2L))
+    slices <- split(seq_len(nv * p), rep(seq_len(nv), each = p))
+    blocks <- lapply(split(seq_len(nrow(y)), (video - 1L) * max(mask) + mask), function(i) {
+        values <- y[i, , drop = FALSE]
+        list(n = length(i), v = video[i[1]], h = mask[i[1]], sum = colSums(values),
+             cross = crossprod(values))
+    })
+    list(n = nrow(y), no = sum(known), scale = scales / sqrt(nrow(y)),
+         start = diag(scales), blocks = unname(blocks), observed = unname(observed),
+         nv = nv, vc = vc, slices = unname(slices), same = outer(vc, vc, "==") * 1,
+         X = kronecker(matrix(1, nv, 1), identity_p))
+}
+
+prepare_data <- function(rows) {
+    stopifnot(ncol(rows) == 11, all(rows[, -(1:3)] %in% -1:1), all(0:2 %in% rows[, 1]))
+    unname(lapply(split.data.frame(rows, rows[, 1]), prepare_group))
+}
+
+# At fixed E, compress a video to an 8-vector and its sampling covariance.
+# The returned constant retains the residual log determinant and quadratic
+# form lost by replacing individual rows with their generalized means.
+compress_group <- function(g, E) {
+    masks <- lapply(g$observed, function(keep) {
+        ch <- chol(E[keep, keep, drop = FALSE])
+        precision <- matrix(0, p, p)
+        precision[keep, keep] <- chol2inv(ch)
+        list(precision = precision, ld = logdet_chol(ch))
+    })
+    info <- rep(list(matrix(0, p, p)), g$nv)
+    rhs <- rep(list(numeric(p)), g$nv)
+    constant <- (g$no - g$nv * p) * log(2 * pi)
+    for (b in g$blocks) {
+        v <- b$v
+        mask <- masks[[b$h]]
+        prec <- mask$precision
+        info[[v]] <- info[[v]] + b$n * prec
+        rhs[[v]] <- rhs[[v]] + drop(prec %*% b$sum)
+        constant <- constant + b$n * mask$ld + sum(prec * b$cross)
+    }
+    noise <- vector("list", g$nv)
+    y <- numeric(g$nv * p)
+    for (v in seq_len(g$nv)) {
+        ch <- chol(info[[v]])
+        noise[[v]] <- chol2inv(ch)
+        y[g$slices[[v]]] <- noise[[v]] %*% rhs[[v]]
+        constant <- constant + logdet_chol(ch) - sum(y[g$slices[[v]]] * rhs[[v]])
+    }
+    list(y = y, noise = noise, masks = masks, constant = constant)
+}
+
+ne <- length(groups) * sum(lower)
+# Parameter-to-factor maps. Full factors can be singular. The orthogonal
+# indeterminacy does not increase the number of covariance parameters.
+types <- c("S", "D", "U")
+counts <- c(S = 1L, D = 8L, U = 36L)
+models <- as.vector(t(outer(types, types, paste0)))
+specification <- function(model) {
+    term <- function(type) {
+        switch(type, S = diag(1L, p), D = diag(seq_len(p)), U = matrix(seq_len(p^2), p))
+    }
+    kind <- strsplit(model, "", fixed = TRUE)[[1]]
+    ca <- term(kind[1])
+    vi <- term(kind[2])
+    map <- as.integer(c(ca, vi + (vi > 0) * max(ca),
+                       max(ca) + max(vi) + seq_len(ne)))
+    list(model = model, map = map + 1L,
+         ncv = max(ca) + max(vi), k = sum(counts[kind]) + ne,
+         start = c(10 * diag(p), 5 * diag(p), numeric(ne))[match(seq_len(max(map)), map)])
+}
+specs <- setNames(lapply(models, specification), models)
+
+# Convert full square roots to the lower-triangular representation used
+# by lme4. QR with no column pivot keeps the original topic order even
+# for rank-deficient random effects.
+theta <- function(A) {
+    L <- t(qr.R(qr(t(A), tol = 0)))
+    L <- sweep(L, 2, ifelse(diag(L) < 0, -1, 1), "*")
+    L[lower]
+}
+
+
+# Use lmer's modular REML machinery on sufficient statistics. Conditional
+# on E, each video has a generalized mean and its own noise covariance.
+# The original partially observed rows enter through compress_group().
+lmer_engine <- function(gd, basis = NULL) {
+    nv <- vapply(gd, function(g) g$nv, numeric(1))
+    n <- sum(nv) * p
+    group <- factor(rep(seq_along(gd), nv * p))
+    case <- factor(rep(unlist(lapply(seq_along(gd), function(i) {
+        paste(i, gd[[i]]$vc, sep = ".")
+    })), each = p))
+    video <- factor(rep(seq_len(sum(nv)), each = p))
+    # A dense placeholder builds the sparse pattern once, including all
+    # structural entries of the whitening matrix that may be nonzero.
+    z <- do.call(rbind, rep(list(diag(p) + 0.1), sum(nv)))
+    frame <- data.frame(y = seq_len(n), group, video, case, z = I(z))
+    design <- lme4::lFormula(y ~ 0 + z:group + (0 + z | video) + (0 + z | case),
+                              data = frame, REML = TRUE,
+                              control = lme4::lmerControl(check.nobs.vs.nRE = "ignore"))
+    stopifnot(identical(names(design$reTrms$cnms), c("video", "case")),
+              length(design$reTrms$Zt@x) == 2 * p * n)
+    offsets <- rep(seq_along(gd) - 1L, nv * p) * p
+    cols <- outer(offsets, seq_len(p), "+")
+    idx <- cbind(rep(seq_len(n), p), as.vector(cols))
+    stopifnot(max(abs(design$X[idx] - as.vector(z))) < 1e-12)
+    x0 <- matrix(0, n, p * length(gd))
+    function(factors) {
+        reduced <- lapply(seq_along(gd), function(j) {
+            compress_group(gd[[j]], tcrossprod(factors[[j + 2L]]))
+        })
+        constant <- sum(vapply(reduced, function(g) g$constant, numeric(1)))
+        response <- unlist(lapply(reduced, function(g) g$y), use.names = FALSE)
+        noise <- do.call(c, lapply(reduced, function(g) g$noise))
+        W <- do.call(rbind, lapply(noise, function(R) t(backsolve(chol(R), identity_p))))
+        constant <- constant - 2 * sum(log(W[cbind(seq_len(n), rep(seq_len(p), length(noise)))]))
+        design$fr$y <- rowSums(W * matrix(response, length(noise), p, byrow = TRUE)[
+            rep(seq_len(length(noise)), each = p), , drop = FALSE])
+        X <- x0
+        X[idx] <- as.vector(W)
+        if (!is.null(basis)) X <- X %*% basis
+        design$reTrms$Zt@x <- as.vector(rbind(t(W), t(W)))
+        fn <- lme4::mkLmerDevfun(design$fr, X, design$reTrms, REML = TRUE)
+        fn(c(theta(factors[[2]]), theta(factors[[1]])))
+        rho <- environment(fn)
+        pp <- rho$pp
+        # lmer profiles the residual scale by default. Here E is already
+        # estimated jointly, so use the unprofiled unit-scale REML criterion.
+        dev <- pp$ldL2() + pp$ldRX2() + rho$resp$wrss() + pp$sqrL(1) +
+            (n - ncol(X)) * log(2 * pi)
+        beta <- pp$beta(1)
+        vcov <- chol2inv(pp$RX())
+        if (!is.null(basis)) {
+            beta <- drop(basis %*% beta)
+            vcov <- basis %*% vcov %*% t(basis)
+        }
+        list(nll = (constant + dev) / 2, beta = beta, vcov = vcov, reduced = reduced)
+    }
+}
+
+# Differentiate the REML criterion with respect to each covariance matrix.
+# Only diagonal group blocks of the REML projection enter these derivatives.
+group_score <- function(g, reduced, C, V, beta, beta_cov) {
+    S <- kronecker(g$same, C)
+    for (v in seq_len(g$nv)) {
+        i <- g$slices[[v]]
+        S[i, i] <- S[i, i] + V + reduced$noise[[v]]
+    }
+    ch <- chol(S)
+    inv <- chol2inv(ch)
+    ix <- inv %*% g$X
+    P <- inv - tcrossprod(ix %*% beta_cov, ix)
+    score <- drop(inv %*% (reduced$y - g$X %*% beta))
+    # Covariance score for case and video effects, then for the original
+    # residuals, including fixed-effect uncertainty.
+    G <- P - tcrossprod(score)
+    gc <- gv <- ge <- matrix(0, p, p)
+    locations <- variances <- vector("list", g$nv)
+    for (v in seq_len(g$nv)) {
+        i <- g$slices[[v]]
+        gv <- gv + G[i, i]
+        for (w in which(g$vc == g$vc[v])) gc <- gc + G[i, g$slices[[w]]]
+        R <- reduced$noise[[v]]
+        locations[[v]] <- reduced$y[i] - drop(R %*% score[i])
+        variances[[v]] <- R - R %*% P[i, i] %*% R
+    }
+    for (b in g$blocks) {
+        m <- locations[[b$v]]
+        prec <- reduced$masks[[b$h]]$precision
+        cross <- tcrossprod(m, b$sum)
+        expected <- b$cross - cross - t(cross) +
+            b$n * (variances[[b$v]] + tcrossprod(m))
+        ge <- ge + b$n * prec - prec %*% expected %*% prec
+    }
+    list(case = gc, video = gv, residual = ge)
+}
+
+# Apply the chain rule to the covariance roots. The scale factors condition
+# the numerical search without changing the range of admissible covariances.
+objective <- function(x, spec, gd, engine) {
+    expanded <- c(0, x)[spec$map]
+    roots <- lapply(0:1, function(i) {
+        matrix(0.006 * expanded[i*p^2 + seq_len(p^2)], p, p)
+    })
+    for (j in seq_along(gd)) {
+        L <- matrix(0, p, p)
+        L[lower] <- expanded[2*p^2 + (j-1)*sum(lower) + seq_len(sum(lower))]
+        roots[[2+j]] <- gd[[j]]$start + gd[[j]]$scale * L
+    }
+    fit <- engine(roots)
+    C <- tcrossprod(roots[[1]])
+    V <- tcrossprod(roots[[2]])
+    scores <- lapply(seq_along(gd), function(j) {
+        i <- (j-1)*p + seq_len(p)
+        group_score(gd[[j]], fit$reduced[[j]], C, V, fit$beta[i], fit$vcov[i, i])
+    })
+    gc <- Reduce("+", lapply(scores, "[[", "case"))
+    gv <- Reduce("+", lapply(scores, "[[", "video"))
+    ge <- lapply(seq_along(gd), function(j) {
+        (gd[[j]]$scale * (scores[[j]]$residual %*% roots[[2+j]]))[lower]
+    })
+    grad <- c(0.006 * (gc %*% roots[[1]]), 0.006 * (gv %*% roots[[2]]), unlist(ge))
+    # Sum repeated diagonal entries for spherical structures. Index 1 is fixed.
+    gradient <- as.numeric(rowsum(c(0, grad), c(1L, spec$map)))[-1L]
+    list(nll = fit$nll, beta = fit$beta, vcov = fit$vcov, roots = roots, gradient = gradient)
+}
+
+fit_model <- function(gd, spec, basis = NULL, seeds = c(0L, 51:55),
+                      stop_on_repeat = FALSE) {
+    engine <- lmer_engine(gd, basis)
+    last <- cached <- NULL
+    at <- function(x) {
+        if (!identical(x, last)) {
+            cached <<- objective(x, spec, gd, engine)
+            last <<- x
+        }
+        cached
+    }
+    best <- NULL
+    replicated <- 0L
+    for (seed in seeds) {
+        x <- spec$start
+        if (seed != 0L) {
+            set.seed(seed)
+            idx <- seq_len(spec$ncv)
+            x[idx] <- x[idx] + rnorm(length(idx), sd = 1.6)
+        }
+        for (attempt in 1:5) {
+            # Subtract a fixed offset to avoid stopping too early on relative change.
+            offset <- at(x)$nll
+            opt <- stats::optim(x, function(z) at(z)$nll - offset,
+                                function(z) at(z)$gradient, method = "L-BFGS-B",
+                                control = list(maxit = 2000L, lmm = 25L,
+                                               factr = 1e4, pgtol = 4e-6))
+            x <- opt$par
+            fit <- at(x)
+            fit$max_grad <- max(abs(fit$gradient))
+            if (opt$convergence == 0 && fit$max_grad < 1e-4) break
+        }
+        if (opt$convergence != 0 || fit$max_grad >= 1e-4) next
+        if (is.null(best) || fit$nll < best$nll - 1e-6) {
+            best <- fit
+            replicated <- 1L
+        } else if (abs(fit$nll - best$nll) <= 1e-6) {
+            replicated <- replicated + 1L
+            if (fit$max_grad < best$max_grad) best <- fit
+        }
+        if (stop_on_repeat && replicated >= 2L) break
+    }
+    if (replicated < 2L) stop("Could not replicate the optimum for ", spec$model)
+    best$replicated <- replicated
+    best
+}
+
+parallel_map <- function(ids, fn, workers) {
+    cores <- if (.Platform$OS.type == "windows") 1L else min(workers, length(ids))
+    ans <- parallel::mclapply(ids, fn, mc.cores = cores, mc.set.seed = FALSE)
+    bad <- which(vapply(ans, function(x) is.null(x) || inherits(x, "try-error"), logical(1)))
+    if (length(bad)) stop("Fit failed in task ", bad[1], ". ", ans[[bad[1]]])
+    ans
+}
+```
+
+```{r bootstrap-functions, include=FALSE, eval=FALSE}
+du_hypotheses <- function() {
+    contrasts <- rbind(c(1, -1, 0), c(1, 0, -1))
+    common <- kronecker(rep(1, 3), diag(p))
+    offsets <- kronecker(diag(3)[, 2:3], rep(1, p))
+    # Orthonormal rows span the centered topic space and avoid the redundant
+    # eighth constraint in each comparison of centered means.
+    centered <- t(qr.Q(qr(contr.helmert(p))))
+    list(means = list(basis = common, L = kronecker(contrasts, diag(p))),
+         profile = list(basis = cbind(common, offsets), L = kronecker(contrasts, centered)))
+}
+
+wald <- function(beta, cov, L) {
+    delta <- drop(L %*% beta)
+    R <- chol(L %*% cov %*% t(L))
+    sum(backsolve(R, delta, transpose = TRUE)^2)
+}
+
+# Work with the original label masks and video sizes. Recompute only the
+# sums and cross-products for the new Gaussian responses in each block.
+simulate_du <- function(gd, null) {
+    draw <- function(n, root) tcrossprod(matrix(rnorm(n * p), n, p), root)
+    lapply(seq_along(gd), function(j) {
+        g <- gd[[j]]
+        beta <- null$beta[(j - 1) * p + seq_len(p)]
+        u <- draw(max(g$vc), null$roots[[1]])
+        v <- draw(g$nv, null$roots[[2]])
+        mu <- sweep(u[g$vc, , drop = FALSE] + v, 2, beta, "+")
+        g$blocks <- lapply(g$blocks, function(b) {
+            z <- sweep(draw(b$n, null$roots[[j + 2]]), 2, mu[b$v, ], "+")
+            z[, -g$observed[[b$h]]] <- 0
+            b$sum <- colSums(z)
+            b$cross <- crossprod(z)
+            b
+        })
+        g
+    })
+}
+
+simulate_wald <- function(gd, nulls, tests, B, workers) {
+    simulate_one <- function(b) {
+        vapply(seq_along(tests), function(j) {
+            seed <- 37000000L + 1000000L * j + b
+            set.seed(seed)
+            simulated <- simulate_du(gd, nulls[[j]])
+            fit <- fit_model(simulated, specs$DU, seeds = c(0L, seed + 1:30),
+                             stop_on_repeat = TRUE)
+            wald(fit$beta, fit$vcov, tests[[j]]$L)
+        }, numeric(1))
+    }
+    out <- do.call(rbind, parallel_map(seq_len(B), simulate_one, workers))
+    colnames(out) <- names(tests)
+    out
+}
+```
+
+```{cat read-labels, include=FALSE, eval=FALSE}
+"""Read the SQLite and NumPy inputs without modifying the project data."""
+
+from __future__ import annotations
+
+import re
+import sqlite3
+import sys
+from contextlib import closing
+from pathlib import Path
+
+import numpy as np
+from numpy.typing import NDArray
+
+TOPICS = (
+    "care",
+    "victim_scrutiny",
+    "justice",
+    "identity",
+    "attention",
+    "mobilization",
+    "politics",
+    "safety",
+)
+GROUPS = ("亚裔", "黑人", "白人")
+Sample = NDArray[np.int32]  # [comments, group + case + video + 8 topics]
+CommentKey = tuple[str, str]
+Membership = tuple[str, str, str | None]
+
+
+def load_rows(project: Path) -> dict[CommentKey, Membership]:
+    """Select nonempty transit posts on investigation videos, including replies.
+
+    Args:
+        project: Project root with the video inventory and source database.
+
+    Returns:
+        Mapping from (video ID, comment ID) to (group, case, parent ID or None).
+    """
+    inventory = (project / "视频清单.md").read_text(encoding="utf-8")
+    pattern = r"watch\?v=([\w-]+)\) \| 案情调查"
+    video_ids = set(re.findall(pattern, inventory))
+    database = (project / "data/transit/comments.sqlite").resolve()
+    query = """
+        SELECT p.video_id, p.comment_id, background, p.case_code, p.content,
+               p.parent_comment_id, root.comment_id
+        FROM posts p JOIN cases USING(case_code)
+        LEFT JOIN comments root ON root.video_id=p.video_id
+            AND root.comment_id=p.parent_comment_id AND root.parent_comment_id IS NULL
+    """
+    rows: dict[CommentKey, Membership] = {}
+    with closing(sqlite3.connect(f"{database.as_uri()}?mode=ro", uri=True)) as db:
+        for record in db.execute(query):
+            video, comment, group, case, content, parent, root = record
+            if video not in video_ids or not content.strip():
+                continue
+            if parent != root:
+                raise ValueError(f"Invalid root for a reply on video {video}.")
+            rows[video, comment] = (group, case, parent)
+    return rows
+
+
+def match_topics(project: Path) -> Sample:
+    """Join the eight topic labels by video and comment, keeping partial rows.
+
+    Args:
+        project: Project root containing the source database and label archive.
+
+    Returns:
+        Int32 observations [posts, 3 IDs + 8 topics].
+        Missing components remain -1. Thread and reply status only order the rows.
+    """
+    rows = load_rows(project)
+    cases = sorted({case for _, case, _ in rows.values()})
+    videos = sorted({video for video, _ in rows})
+    if len(cases) != 12 or len(videos) != 28:
+        raise ValueError(
+            f"Expected 12 cases and 28 videos, got {len(cases)} and {len(videos)}."
+        )
+
+    threads: dict[CommentKey, int] = {}
+    sample: list[tuple[int, ...]] = []
+    with np.load(project / "data/transit/round1.npz", allow_pickle=False) as labels:
+        names = labels["label_names"].tolist()
+        columns = [names.index(name) for name in TOPICS]
+        themes: NDArray[np.int8] = labels["themes"][:, columns]  # [posts, 8]
+        keys = zip(labels["video_id"], labels["comment_id"], strict=True)
+        for key, values in zip(keys, themes, strict=True):
+            if key not in rows:
+                continue
+            group, case, parent = rows.pop(key)
+            ids = (GROUPS.index(group), cases.index(case), videos.index(key[0]))
+            thread = threads.setdefault((key[0], parent or key[1]), len(threads))
+            sample.append((*ids, thread, int(parent is not None), *values.tolist()))
+
+    if rows or not sample:
+        raise ValueError(f"Matched {len(sample)} comments with {len(rows)} unmatched.")
+    # Keep the original fit's row order for seeded bootstrap replicates.
+    # Int32 [posts, 3 IDs + thread ID + reply indicator + 8 topics].
+    ordered: NDArray[np.int32] = np.asarray(sorted(sample), dtype=np.int32)
+    topics = ordered[:, 5:]
+    if not np.isin(topics, [-1, 0, 1]).all():
+        raise ValueError("Expected only -1, 0 and 1 in the eight theme columns.")
+    replies = int(ordered[:, 4].sum())
+    print(
+        f"{len(cases)} cases, {len(videos)} videos, "
+        f"{len(ordered)} posts ({replies} replies)"
+    )
+    print(f"Unknown components: {np.count_nonzero(topics == -1)}")
+    return np.delete(ordered, [3, 4], axis=1)
+
+
+if __name__ == "__main__":
+    project_path, destination = map(Path, sys.argv[1:])
+    np.savetxt(destination, match_topics(project_path), fmt="%d")
+```
