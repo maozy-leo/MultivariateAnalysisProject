@@ -1,0 +1,204 @@
+% Case descriptions follow cases.context and the linked investigation video titles.
+% Counts exclude empty posts, unlike the unfiltered inventory linked below.
+\begin{frame}[t,label=cases]{附录 A\quad 案件名录与简介}
+  \vspace{.04cm}
+  {\footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.08}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll l l l l r r@{}}
+      \toprule
+      代号 & 年份 & 受害者 & 族裔 & 城市 & 案情简述 & 视频数 & 发言数\\
+      \midrule
+      CW & 2016 & Connie Watton & 亚裔 & 纽约 & 时代广场站候车时被推下站台 & 2 & 667\\
+      NW & 2018 & Nia Wilson & 黑人 & 奥克兰 & 在湾区捷运站台遇刺 & 2 & 151\\
+      TH & 2021 & Than Than Htwe & 亚裔 & 纽约 & 出站时遇劫，跌下楼梯 & 2 & 1,454\\
+      MG & 2022 & Michelle Go & 亚裔 & 纽约 & 在时代广场站被推下站台 & 2 & 3,607\\
+      TB & 2022 & Tommy Bailey & 黑人 & 纽约 & 在地铁车厢内争执时遭利器割伤 & 2 & 740\\
+      JN & 2023 & Jordan Neely & 黑人 & 纽约 & 在地铁内被乘客制伏，颈部受压 & 2 & 1,997\\
+      RY & 2023 & Ryan Carson & 白人 & 纽约 & 在布鲁克林公交站附近遇刺 & 2 & 6,868\\
+      RH & 2024 & Richard Henderson & 黑人 & 纽约 & 在布鲁克林地铁列车上中枪 & 2 & 198\\
+      JV & 2024 & Jason Volz & 白人 & 纽约 & 在东哈莱姆候车时被推下站台 & 2 & 986\\
+      IZ & 2025 & Iryna Zarutska & 白人 & 夏洛特 & 在轻轨列车上遇刺 & 2 & 120\\
+      NT & 2025 & Nicola Tanzi & 白人 & 纽约 & 在布鲁克林地铁站内遭殴打 & 2 & 569\\
+      JL & 2026 & Jacky Liang & 亚裔 & 纽约 & 在纽约地铁遭殴打后身亡 & 6 & 19,940\\
+      \bottomrule
+    \end{tabular*}\par}
+  \summaryline{\backto{sample}{研究背景}\qquad 仅统计案情调查视频下的非空评论与回复。}
+    {\inventory\qquad\jump{codebook}{标注词典}}
+\end{frame}
+
+% Eight analytical topics in annotation/codebook.json, in slide 2 order.
+\begin{frame}[t,label=codebook]{附录 B\quad 八项议题标注词典}
+  \vspace{.03cm}
+  只判断当前发言者表达的意思。对回复，顶层评论仅用于消解指代。各标签可共现。
+  \vfill
+  {\small
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.18}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+      \toprule
+      \topic{标签} & \topic{计入依据} & \topic{单独出现时不计入的内容}\\
+      \midrule
+      执法司法 & 讨论警方履职、起诉、量刑或司法公平 & 对犯罪者的道德谴责\\
+      族裔议题 & 讨论族裔身份、歧视或族群间待遇差异 & 可能暗示族裔的姓名\\
+      公共安全 & 讨论治安、出行风险或个人防护措施 & 对本案暴力经过的复述\\
+      政治制度 & 讨论政府、政党、政策或制度责任 & 本案的具体司法程序\\
+      媒体关注 & 评价报道立场、准确性或公众关注程度 & 个人对案件的关注\\
+      受害者关怀 & 向受害者或亲友表达同情、哀悼或祝福 & 对受害者身份或经历的描述\\
+      集体行动 & 讨论游行、集会、集体悼念或社会动员 & 个人悼念\\
+      责任审视 & 质疑受害者行为或提出其可能负有责任 & 对案发经过的一般询问\\
+      \bottomrule
+    \end{tabular*}\par}
+  \vfill
+  {\small 有依据记为 $1$，未见依据记为 $0$。有具体线索但存在影响判断的两种合理解读时，记为不确定。\par}
+  \summaryline{\backto{sample}{研究背景}\qquad\backto{cases}{案件名录}}
+    {\jump{model}{混合模型}}
+\end{frame}
+
+\begin{frame}[t,label=selection]{附录 C\quad 协方差结构选择}
+  \vspace{.03cm}
+  各模型使用相同的样本和固定效应，以限制最大似然法（REML）拟合。
+  \vfill
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.55\textwidth}
+      \topic{九种候选模型}\par\vspace{.12cm}
+      {\footnotesize
+        \renewcommand{\arraystretch}{1.07}
+        \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+          \toprule
+          模型 & $K$ & $\ell_R$ & $\mathrm{AIC}_R$ & $\Delta\mathrm{AIC}_R$\\
+          \midrule
+          \topic{DU} & \topic{152} & $-48207.89$ & \topic{96719.77} & \topic{0.00}\\
+          DD & 124 & $-48242.24$ & 96732.48 & 12.71\\
+          UU & 180 & $-48187.88$ & 96735.76 & 15.99\\
+          SU & 145 & $-48226.73$ & 96743.46 & 23.69\\
+          UD & 152 & $-48223.22$ & 96750.45 & 30.67\\
+          SD & 117 & $-48260.44$ & 96754.87 & 35.10\\
+          DS & 117 & $-48268.28$ & 96770.56 & 50.79\\
+          US & 145 & $-48249.68$ & 96789.36 & 69.59\\
+          SS & 110 & $-48288.76$ & 96797.51 & 77.74\\
+          \bottomrule
+        \end{tabular*}\par}
+    \end{column}
+    \begin{column}{.415\textwidth}
+      \topic{最终模型 DU}\par\smallskip
+      {\small 字母依次表示案件层和视频层。\\S 为球形，D 为对角，U 为非结构化。\par}
+      \vspace{.18cm}
+      {\small\centering
+        $\begin{aligned}
+          u_i&\sim\mathcal N_8(0,C_{\mathrm D}),\\
+          v_{ij}&\sim\mathcal N_8(0,V_{\mathrm U}),\\
+          \varepsilon_{ijk}&\sim\mathcal N_8(0,E_{g(i),\mathrm U}).
+        \end{aligned}$\par}
+      \vspace{.14cm}
+      {\small 各层随机项独立。三组共用 $C$ 和 $V$，分别估计 $E_g$。协方差参数个数 $K=8+36+3\times36=152$。\par}
+      \vspace{.13cm}
+      {\small\topic{排序准则}\enspace $\mathrm{AIC}_R=-2\ell_R+2K$。\par}
+    \end{column}
+  \end{columns}
+  \summaryline{\backto{model}{混合模型}\qquad DU 的限制 AIC 比次优模型 DD 低 \textbf{12.71}。}
+    {\modelreport\qquad\jump{bootstrap}{参数自助法}}
+\end{frame}
+
+\begin{frame}[t,label=bootstrap]
+  {附录 D\quad 参数自助法下的 Wald 统计量分布}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.485\textwidth}
+      \centering
+      \topic{平均提及率}\par
+      \vspace{.20cm}
+      \meanshist\par
+    \end{column}
+
+    \begin{column}{.485\textwidth}
+      \centering
+      \topic{相对侧重}\par
+      \vspace{.20cm}
+      \profilehist\par
+    \end{column}
+  \end{columns}
+
+  \vfill
+  \vspace{.15cm}
+
+  % 公共图例
+  {\centering\footnotesize
+    \textcolor{waldLeft}{\rule{1.3em}{.72em}}
+    \enspace 低于观测值
+    \qquad
+    \textcolor{waldRight}{\rule{1.3em}{.72em}}
+    \enspace 达到或超过观测值
+    \qquad
+    \textcolor{peaking}{\rule[-.15em]{1.2pt}{1.05em}}
+    \enspace 观测值
+    \par
+  }
+
+  \vfill
+\end{frame}
+
+\begin{frame}[t,label=signflip]{附录 E\quad 配对符号翻转检验（Sign-flip test）}
+  \small\vspace{-.08cm}
+  同案视频等权，记案件 $i$ 的八项提及率为 $X_i$。
+  平均提及率用 $Z_i=X_i$，相对侧重用 $Z_i=HX_i$。
+  \par\vspace{.08cm}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.45\textwidth}
+      \topic{按组内代号顺序配成 6 对}\par\smallskip
+      \renewcommand{\arraystretch}{0.94}
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+        \toprule
+        组别 & 第一对 & 第二对\\
+        \midrule
+        亚裔与黑人 & CW--JN & JL--NW\\
+        亚裔与白人 & MG--IZ & TH--JV\\
+        黑人与白人 & RH--NT & TB--RY\\
+        \bottomrule
+      \end{tabular*}
+    \end{column}
+
+    \begin{column}{.51\textwidth}
+      \topic{枚举 $2^6=64$ 种符号组合}\par\smallskip
+      第 $k$ 对取差向量 $D_k=Z_{i_k}-Z_{j_k}$。\\
+      八个分量同时乘以 $s_k\in\{-1,1\}$。\par\smallskip
+      {\centering
+        $T(s)=\sum_{g=1}^3
+        \bigl\|\sum_{k=1}^6 a_{kg}s_kD_k\bigr\|_2^2$\par}
+      \smallskip
+      {\footnotesize
+        组 $g$ 居左、居右、未出现时，
+        $a_{kg}$ 依次取 $1,-1,0$。\par}
+    \end{column}
+  \end{columns}
+
+  \par\vspace{.32cm}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.45\textwidth}
+      \topic{有限样本保证}\par\smallskip
+      若零假设下六个差向量独立且关于原点对称，
+      则翻转不改变联合分布。\par\smallskip
+      由于 $T(s)=T(-s)$，在 $5\%$ 水平下，
+      单项误拒率至多为 $2/64=3.125\%$。
+    \end{column}
+
+    \begin{column}{.51\textwidth}
+      \topic{固定配对的检验结果}\par\smallskip
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+        \toprule
+        检验对象 & $T(\mathbf 1)$ & $M$ & $p=M/64$\\
+        \midrule
+        平均提及率 & 0.5252 & 56 & \topic{0.8750}\\
+        相对侧重   & 0.5043 & 56 & \topic{0.8750}\\
+        \bottomrule
+      \end{tabular*}\par
+      {\footnotesize\color{muted}
+        $M$ 为满足 $T(s)\ge T(\mathbf 1)$ 的符号组合数。}
+    \end{column}
+  \end{columns}
+
+  \summaryline{按上述配对，两项检验均未在 $5\%$ 水平上检出族裔组间差异。}
+    {\backto{tests}{组间检验}}
+\end{frame}

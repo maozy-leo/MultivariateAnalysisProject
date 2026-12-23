@@ -1,0 +1,236 @@
+% All measurements refer to the project snapshot linked in slide.tex.
+% Source: output/tables/clustering/profiles.csv, proxy=post.
+% Equal case weights, per-topic known labels. Both halves use the same scale.
+\newcommand{\ratecolumn}[1]{%
+  \begin{tikzpicture}[x=.17cm,y=-.45cm,font=\small,inner sep=0pt]
+    \foreach \name/\pct [count=\r from 0] in {#1}{
+      \node[anchor=east] at (-1.25,\r) {\name};
+      \fill[cool] (0,{\r-.207}) rectangle (\pct,{\r+.207});
+      \node[anchor=west] at ({\pct+.8},\r)
+        {\pgfmathprintnumber[fixed,precision=1,zerofill]{\pct}\%};
+    }
+  \end{tikzpicture}%
+}
+\newcommand{\mentionrates}{%
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.475\textwidth}
+      \ratecolumn{关怀哀悼/6.438085,执法司法/23.902408,媒体关注/7.253715,政治制度/19.590573}
+    \end{column}
+    \begin{column}{.475\textwidth}
+      \ratecolumn{责任审视/3.827947,族裔议题/22.283572,集体行动/3.861438,公共安全/20.858020}
+    \end{column}
+  \end{columns}%
+}
+
+% Source: output/tables/pca/axes.csv, video/covariance, component 1, r_*.
+% Coefficients are correlations with PC1 scores, not eigenvector entries.
+\newcommand{\topiccorrelations}{%
+  \begin{tikzpicture}[x=1.74cm,y=-.536cm,font=\small,inner sep=0pt]
+    \draw[hairline,thick] (0,-.48) -- (0,7.48);
+    \foreach \name/\corrval/\col [count=\r from 0] in {
+      族裔议题/0.73416972/teal,媒体关注/0.68752602/teal,受害者关怀/0.41235146/teal,
+      集体行动/0.12140794/teal,责任审视/-0.10229726/rust,公共安全/-0.48318925/rust,
+      政治制度/-0.75965606/rust,执法司法/-0.78154599/rust}{
+      \node[anchor=east] at (-.90,\r) {\name};
+      \fill[\col] (0,{\r-.22}) rectangle (\corrval,{\r+.22});
+      \node[anchor=east,text=\col] at (1.42,\r)
+        {$\pgfmathprintnumber[fixed,precision=2,zerofill,showpos]{\corrval}$};
+    }
+  \end{tikzpicture}%
+}
+
+\newcommand{\scorelegend}{%
+  \tikz[baseline=-.45ex]\draw[draw=cool,line width=.75pt] (0,0) circle[radius=1.85pt];\,视频\enspace
+  \tikz[baseline=-.45ex]\fill[ink] (0,0) circle[radius=1.75pt];\,案均值%
+}
+
+% Source: output/tables/pca/video_covariance.csv. Scores multiplied by 100.
+% #1 case ID, #2 and #3 mean PC1 and PC2, #4 video score pairs.
+\newcommand{\casepoints}[4]{%
+  \coordinate (#1) at (#2,#3);
+  \foreach \a/\b in {#4}{
+    \draw[cool!58,line width=.83pt] (#1) -- (\a,\b);
+    \draw[cool,line width=.75pt,fill=white] (\a,\b) circle[radius=1.8pt];
+  }
+  \fill[ink] (#1) circle[radius=1.65pt];
+}
+\newcommand{\videoscores}{%
+  \begin{tikzpicture}[x=.092cm,y=.070cm,inner sep=.4pt,font=\scriptsize]
+    \foreach \x in {-40,-30,...,40}{
+      \draw[hairline,line width=.25pt] (\x,-30) -- (\x,20);
+      \node[anchor=north,muted] at (\x,-31.6) {$\x$};
+    }
+    \foreach \y in {-30,-20,...,20}{
+      \draw[hairline,line width=.25pt] (-40,\y) -- (40,\y);
+      \node[anchor=east,muted] at (-41.2,\y) {$\y$};
+    }
+    \draw[muted!64,line width=.42pt] (-40,0) -- (40,0) (0,-30) -- (0,20);
+    \node[anchor=north,font=\footnotesize\bfseries] at (0,-37) {PC1（45.6\%）};
+    \node[anchor=south west,font=\footnotesize\bfseries] at (-40,21.0) {PC2（23.4\%）};
+    \casepoints{CW}{3.880}{-11.534}{-0.076/-10.370,7.835/-12.698}
+    \casepoints{IZ}{22.390}{2.867}{13.458/0.943,31.322/4.791}
+    \casepoints{JL}{1.282}{-10.266}{4.128/-6.823,-1.919/-4.694,1.877/-12.380,0.382/-13.192,6.958/-2.806,-3.735/-21.702}
+    \casepoints{JN}{-9.840}{-16.610}{-6.754/-16.024,-12.927/-17.196}
+    \casepoints{JV}{-15.117}{9.879}{-14.660/8.429,-15.574/11.328}
+    \casepoints{MG}{9.672}{13.828}{12.483/13.795,6.862/13.862}
+    \casepoints{NT}{-31.747}{1.037}{-27.316/-1.854,-36.178/3.927}
+    \casepoints{NW}{21.745}{-12.854}{26.710/1.933,16.780/-27.641}
+    \casepoints{RH}{3.986}{7.823}{5.496/5.500,2.477/10.146}
+    \casepoints{RY}{1.734}{-0.936}{-0.009/-6.004,3.476/4.133}
+    \casepoints{TB}{-17.617}{4.572}{-16.300/-0.857,-18.934/10.002}
+    \casepoints{TH}{9.633}{12.194}{7.823/10.055,11.443/14.333}
+    \foreach \id/\dx/\dy in {CW/5/-12,IZ/0/7,JL/-12/0,JN/-2/-8,
+      JV/3/8,MG/0/7,NT/0/7,NW/10/0,RH/9/0,RY/-11/3,TB/-9/0,TH/12/-3}{
+      \node[font=\scriptsize\bfseries,fill=white,inner sep=.25pt]
+        at ([xshift=\dx pt,yshift=\dy pt]\id) {\id};
+    }
+  \end{tikzpicture}%
+}
+
+% Source: output/tables/clustering/{branches.csv,dendrogram.svg}.
+% Height is the average dissimilarity at a merge. Leaves retain the original order.
+\newcommand{\mergeat}[5]{%
+  \coordinate (midpoint) at ($(#2)!.5!(#3)$);
+  \coordinate (level) at ({.8-#4},0);
+  \coordinate (#1) at (level |- midpoint);
+  \draw[#5] (#2) -| (#1) |- (#3);
+}
+\newcommand{\casetree}{%
+  \begin{tikzpicture}[
+    x=4.03cm,y=-.357cm,font=\footnotesize,inner sep=.2pt,
+    regular/.style={draw=muted,line width=.72pt},
+    branchA/.style={draw=rust,line width=1.2pt},
+    branchB/.style={draw=teal,line width=1.2pt}]
+    \foreach \c/\y in {rust/3,teal/7}{
+      \fill[\c!7] (.646,{\y-.46}) rectangle (1.86,{\y+2.46});
+    }
+    \foreach \d in {0.8,0.6,0.4,0.2,0}{
+      \draw[hairline,line width=.3pt] ({.8-\d},-.50) -- ({.8-\d},11.48);
+      \node[muted,font=\scriptsize] at ({.8-\d},-1.01) {\d};
+    }
+    \draw[muted,loosely dashed,line width=.46pt] (.61322,-.50) -- (.61322,11.48);
+    \node[rust,font=\bfseries\small] at (.533,3.05) {A};
+    \node[teal,font=\bfseries\small] at (.533,7.48) {B};
+    \node[muted,font=\scriptsize] at (.173,12.14) {合并高度};
+    \node[muted,font=\scriptsize] at (.61322,12.14) {切为六类};
+    \node[muted,font=\scriptsize] at (.928,-1.01) {代号};
+    \node[muted,font=\scriptsize,anchor=west] at (1.056,-1.01) {受害者};
+    \node[muted,font=\scriptsize] at (1.74,-1.01) {族裔};
+    \foreach \id/\victim/\group/\colorid [count=\row from 0] in {
+      JN/Jordan Neely/黑人/ink,JL/Jacky Liang/亚裔/ink,RY/Ryan Carson/白人/ink,
+      JV/Jason Volz/白人/rust,TB/Tommy Bailey/黑人/rust,NT/Nicola Tanzi/白人/rust,
+      CW/Connie Watton/亚裔/ink,RH/Richard Henderson/黑人/teal,
+      MG/Michelle Go/亚裔/teal,TH/Than Than Htwe/亚裔/teal,
+      IZ/Iryna Zarutska/白人/ink,NW/Nia Wilson/黑人/ink}{
+      \coordinate (\id) at (.8,\row);
+      \node[text=\colorid,font=\bfseries\footnotesize] at (.928,\row) {\id};
+      \node[anchor=west,font=\scriptsize] at (1.056,\row) {\victim};
+      \node[font=\scriptsize] at (1.74,\row) {\group};
+    }
+    \mergeat{mgRh}{RH}{MG}{.05439139}{branchB}
+    \mergeat{ntTb}{TB}{NT}{.08750693}{branchA}
+    \mergeat{trioB}{mgRh}{TH}{.08842617}{branchB}
+    \mergeat{izNw}{IZ}{NW}{.09891464}{regular}
+    \mergeat{trioA}{JV}{ntTb}{.10544864}{branchA}
+    \mergeat{jlRy}{JL}{RY}{.13919883}{regular}
+    \mergeat{lower}{trioB}{izNw}{.23436813}{regular}
+    \mergeat{withCw}{trioA}{CW}{.32468540}{regular}
+    \mergeat{upper}{jlRy}{withCw}{.36970536}{regular}
+    \mergeat{joined}{upper}{lower}{.47872946}{regular}
+    \mergeat{root}{JN}{joined}{.71557053}{regular}
+  \end{tikzpicture}%
+}
+
+% Fixed effects from fit_model(prepare_data(rows), specs$DU) in
+% analysis/linear_mixed_model.Rmd. Model groups 1,2,3 are Asian, Black, White.
+% Columns follow the order on the sample slide, not the fitting order.
+% A single linear scale maps 0--30 percentage points to the color ramp.
+\definecolor{rateLow}{HTML}{F0F6F6}
+\definecolor{rateHigh}{HTML}{004B52}
+\newcommand{\betalegend}{%
+  \begin{tikzpicture}[baseline=-.55ex,inner sep=0pt,font=\scriptsize,text=muted]
+    \node[anchor=east] at (-.1,0) {0};
+    \shade[left color=rateLow,right color=rateHigh] (0,-.08) rectangle (2.1,.08);
+    \node[anchor=west] at (2.2,0) {30\%};
+  \end{tikzpicture}%
+}
+\newcommand{\betarow}[3]{%
+  \node[anchor=east,font=\small] at (-.61,#1) {#2};
+  \foreach \pct [count=\col from 0] in {#3}{
+    \pgfmathsetmacro{\strength}{100*\pct/30}
+    \fill[rateHigh!\strength!rateLow] ({\col-.487},{#1-.468})
+      rectangle ({\col+.487},{#1+.468});
+    \ifdim\pct pt>19pt\def\rateink{white}\else\def\rateink{black!85!teal}\fi
+    \node[text=\rateink,font=\small\bfseries] at (\col,#1) {\pct};
+  }
+}
+\newcommand{\betaheatmap}{%
+  \begin{tikzpicture}[x=1.62cm,y=-.53cm,inner sep=0pt]
+    \node[anchor=east,font=\scriptsize,text=muted] at (-.61,0) {受害者族裔};
+    \foreach \topicname [count=\col from 0] in {
+        执法司法,族裔议题,公共安全,政治制度,媒体关注,受害者关怀,集体行动,责任审视}{
+      \node[font=\scriptsize] at (\col,0) {\topicname};
+    }
+    \betarow{1}{亚裔}{21.9,26.0,18.7,16.5,8.2,9.0,4.4,0.8}
+    \betarow{2}{黑人}{23.3,18.6,24.7,16.4,6.4,6.6,3.9,7.1}
+    \betarow{3}{白人}{27.7,20.3,20.5,26.7,5.6,4.2,3.5,4.6}
+  \end{tikzpicture}%
+}
+
+% Saved DU bootstrap draws: output/tables/du_bootstrap.rds, columns means/profile.
+% Bins [0,2), ...,[58,60), [60,infinity). Shading starts at the exact observed W.
+\colorlet{waldLeft}{muted!39!white}
+\colorlet{waldRight}{peaking!68!white}
+
+\newcommand{\waldhist}[3]{%
+  \begin{tikzpicture}[
+    x=.090cm,
+    y=.00312cm,
+    font=\scriptsize,
+    inner sep=1pt
+  ]
+    % 水平网格线与纵轴刻度
+    \foreach \n in {0,300,600,900,1200}{
+      \draw[hairline,line width=.35pt]
+        (0,\n) -- (62,\n);
+      \node[muted,anchor=east] at (-.8,\n) {\n};
+    }
+
+    % 直方图与右尾着色
+    \foreach \n [count=\i from 0] in {#3}{
+      \fill[waldLeft]
+        ({2*\i},0) rectangle ({2*\i+1.88},\n);
+      \ifdim\fpeval{2*\i+1.88}pt>#1pt
+        \fill[waldRight]
+          ({max(2*\i,#1)},0)
+          rectangle ({2*\i+1.88},\n);
+      \fi
+    }
+
+    % 横轴与刻度
+    \draw[muted,line width=.45pt] (0,0) -- (62,0);
+    \foreach \x in {0,10,...,50}{
+      \node[muted,anchor=north] at (\x,-30) {\x};
+    }
+    \node[muted,anchor=north] at (61,-30) {60+};
+
+    % 坐标轴标题
+    \node[muted,anchor=west] at (-8.5,1340)
+      {模拟次数};
+    \node[muted,font=\footnotesize] at (31,-225)
+      {Wald 统计量 $W_b^*$};
+
+    % 观测统计量
+    \draw[peaking,line width=1pt]
+      (#1,0) -- (#1,1340);
+    \node[peaking,anchor=west,font=\small]
+      at ({#1+1},1340)
+      {$W_{\mathrm{obs}}=#2$};
+  \end{tikzpicture}%
+}
+\newcommand{\meanshist}{\waldhist{17.77005587}{17.77}{%
+  0,3,73,259,526,790,987,1031,1026,1040,824,675,564,445,371,296,216,%
+  210,129,107,94,65,54,34,34,16,17,14,16,9,74}}
+\newcommand{\profilehist}{\waldhist{11.96510305}{11.97}{%
+  0,23,216,554,876,1150,1214,1136,949,863,702,550,417,326,253,189,138,%
+  113,82,52,47,22,23,18,17,19,12,6,4,2,26}}

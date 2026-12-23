@@ -1,0 +1,129 @@
+\mode<presentation>
+
+\ProcessOptionsBeamer
+
+\useoutertheme{smoothbars}
+% Keep a single row of clickable section names, without mini-frame dots.
+\setbeamertemplate{headline}{%
+  \usebeamerfont{section in head/foot}%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.1ex]{section in head/foot}%
+    \insertsectionnavigationhorizontal{\paperwidth}{}{}%
+  \end{beamercolorbox}%
+}
+% Bleed the headline color past the page edge to avoid a white hairline
+% from PDF shading/page-size rounding. The zero-height box preserves layout.
+\addtobeamertemplate{headline}{%
+  \vbox to 0pt{%
+    \vskip-1pt%
+    \hbox{\usebeamercolor[bg]{section in head/foot}\rule{\paperwidth}{2pt}}%
+    \vss%
+  }%
+  \nointerlineskip%
+}{}
+% ==================== 页码格式 ====================
+
+\newcommand{\frameofframes}{/}
+
+\newcommand{\setframeofframes}[1]{%
+  \renewcommand{\frameofframes}{#1}%
+}
+
+% 正文与附录独立编号
+\newcommand{\pkuFrameNumber}{%
+  \ifbeamer@inappendix
+    A\insertframenumberinappendix~\frameofframes~\insertappendixframenumber%
+  \else
+    \insertframenumber~\frameofframes~\insertmainframenumber%
+  \fi
+}
+
+% ==================== 页脚模板 ====================
+
+\setbeamertemplate{footline}{%
+  \usebeamerfont{footline}%
+  \leavevmode%
+  \hbox{%
+    % 左侧：作者
+    \begin{beamercolorbox}[
+      wd=.25\paperwidth,
+      ht=2.6ex,
+      dp=1.1ex,
+      leftskip=.3cm,
+      rightskip=.3cm
+    ]{author in head/foot}%
+      \insertshortauthor%
+    \end{beamercolorbox}%
+    % 右侧：标题与页码
+    \begin{beamercolorbox}[
+      wd=.75\paperwidth,
+      ht=2.6ex,
+      dp=1.1ex,
+      leftskip=.3cm,
+      rightskip=.3cm
+    ]{title in head/foot}%
+      \hfill\insertshorttitle\hfill%
+      \ifbeamer@noframenumbering
+        \phantom{\pkuFrameNumber}%
+      \else
+        \pkuFrameNumber%
+      \fi
+    \end{beamercolorbox}%
+  }%
+}
+
+\useinnertheme{circles}
+
+\xdefinecolor{peaking}{rgb}{0.5,0.0,0.0}  % RGB #800000
+\setbeamercolor{author in head/foot}{parent=palette primary}
+\setbeamercolor{title in head/foot}{parent=palette quaternary}
+\setbeamercolor{frametitle}{bg=peaking,fg=white}
+\setbeamercolor{title}{bg=peaking}
+\setbeamerfont{frametitle}{size=\large}
+\setbeamerfont{section in head/foot}{size=\scriptsize}
+\setbeamerfont{footline}{size=\scriptsize}
+\setbeamertemplate{section in head/foot shaded}[default][70]
+% The compact headline has no separate subsection row.
+\setbeamercolor{subsection in head/foot}{parent=section in head/foot}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{bibliography item}[text]
+\setbeamertemplate{caption}[numbered]
+
+\setbeamercolor{palette primary}{use=structure,fg=white,bg=structure.fg}
+\setbeamercolor{palette secondary}{use=structure,fg=white,bg=structure.fg!75!black}
+\setbeamercolor{palette tertiary}{use=structure,fg=white,bg=structure.fg!50!black}
+\setbeamercolor{palette quaternary}{fg=white,bg=structure.fg!50!black}
+\setbeamercolor{titlelike}{parent=palette primary}
+
+% Blocks and sidebar colors.
+\setbeamercolor{block title}{bg=peaking,fg=white}
+\setbeamercolor*{block title example}{use={normal text,example text},bg=white,fg=peaking}
+\setbeamercolor{fine separation line}{}
+\setbeamercolor{item projected}{fg=white}
+\setbeamercolor{palette sidebar primary}{use=normal text,fg=normal text.fg}
+\setbeamercolor{palette sidebar quaternary}{use=structure,fg=structure.fg}
+\setbeamercolor{palette sidebar secondary}{use=structure,fg=structure.fg}
+\setbeamercolor{palette sidebar tertiary}{use=normal text,fg=normal text.fg}
+\setbeamercolor{section in sidebar}{fg=brown}
+\setbeamercolor{section in sidebar shaded}{fg=gray}
+\setbeamercolor{separation line}{}
+\setbeamercolor{sidebar}{bg=peaking}
+\setbeamercolor{sidebar}{parent=palette primary}
+\setbeamercolor{structure}{fg=peaking}
+\setbeamercolor{subsection in sidebar}{fg=brown}
+\setbeamercolor{subsection in sidebar shaded}{fg=gray}
+% One short transition per section; subsections do not interrupt the talk.
+\setbeamercolor{section title}{fg=peaking,bg=white}
+\setbeamerfont{section title}{size=\LARGE,series=\bfseries}
+\setbeamertemplate{section page}{%
+  \centering
+  \usebeamerfont{section title}\usebeamercolor[fg]{section title}%
+  \insertsectionnumber\quad\insertsection\par
+}
+\AtBeginSection[]{%
+  \begin{frame}[plain,noframenumbering]
+    \sectionpage
+  \end{frame}
+}
+
+\mode
+<all>

@@ -1,0 +1,595 @@
+% !TeX program = xelatex
+% Theme and emblem from inFaaa/PKU-Beamer-Theme (bdec7b9).
+% In this directory run: latexmk -xelatex -no-shell-escape -outdir=build slide.tex
+\documentclass[aspectratio=169]{beamer}
+\usepackage[fontset=fandol]{ctex}
+\usepackage{amsmath,booktabs,graphicx,tikz}
+\usetikzlibrary{calc}
+\usepackage{PekingU}
+\graphicspath{{pic/}}
+\AtBeginSection[]{}
+\setbeamersize{text margin left=.73cm,text margin right=.73cm}
+\definecolor{ink}{HTML}{1B2C3C}
+\definecolor{muted}{HTML}{4F6372}
+\definecolor{muted}{HTML}{4F6372}
+\colorlet{soft}{muted}
+\definecolor{hairline}{HTML}{D9E1E5}
+\definecolor{teal}{HTML}{006E6B}
+\definecolor{rust}{HTML}{A3461E}
+\definecolor{cool}{HTML}{477C89}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{title}{size=\fontsize{24}{30},series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize}
+\setbeamerfont{author}{size=\large}
+\setbeamerfont{section in head/foot}{size=\scriptsize,series=\bfseries}
+\setbeamertemplate{section in head/foot shaded}[default][67]
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=.73cm,ht=2.30ex,dp=1.06ex]{frametitle}
+    \usebeamerfont{frametitle}\strut\insertframetitle
+  \end{beamercolorbox}%
+}
+\title[For Whom the Bell Tolls]{For Whom the Bell Tolls}
+\subtitle{基于公共交通案件 YouTube 评论的分析}
+\author[毛志远\quad 马悦雯]{毛志远\texorpdfstring{\qquad}{，}马悦雯}
+\institute{}
+\date{}
+\newcommand{\course}{应用多元统计分析期末汇报}
+\hypersetup{pdfsubject={应用多元统计分析期末汇报},pdfauthor={毛志远，马悦雯},
+  pdfstartview=Fit,pdfpagemode=UseNone}
+\setbeamertemplate{title page}{%
+  \centering
+  \includegraphics[width=.131\paperwidth,height=.26\paperheight,keepaspectratio]{pic/PKU_logo.png}\par
+  \vspace{.24cm}
+  {\bfseries\color{peaking}\course\par}
+  \vspace{.57cm}
+  \begin{beamercolorbox}[wd=\paperwidth,center,sep=0pt]{title}
+    \par\vspace*{.25cm}
+    {\usebeamerfont{title}\inserttitle\par}
+    \vspace{.19cm}
+    {\usebeamerfont{subtitle}\mdseries\insertsubtitle\par}
+    \vspace{.43cm}
+  \end{beamercolorbox}
+  \vspace{.69cm}
+  {\usebeamerfont{author}\insertauthor\par}
+}
+
+% Stable links point to the same sample and reports as the figures.
+\newcommand{\repository}{https://github.com/maozy-leo/MultivariateAnalysisProject/blob/c60916f94fc8f436ab1826deba946fd3603ca1a4}
+\newcommand{\reportlink}[2]{\href{\repository/#1}{\textcolor{teal}{\underline{#2}\,$\nearrow$}}}
+\newcommand{\jump}[2]{\hyperlink{#1}{\textcolor{peaking}{\bfseries #2\,$\rightarrow$}}}
+\newcommand{\backto}[2]{\hyperlink{#1}{\textcolor{peaking}{\bfseries$\leftarrow$\,#2}}}
+\newcommand{\inventory}{\reportlink{\%E8\%A7\%86\%E9\%A2\%91\%E6\%B8\%85\%E5\%8D\%95.md}{视频清单}}
+\newcommand{\modelreport}{\reportlink{output/pdf/linear_mixed_model.pdf}{混合模型报告}}
+\newcommand{\topic}[1]{{\bfseries\color{peaking}#1}}
+\newcommand{\minor}[1]{{\footnotesize\color{muted}#1}}
+\newcommand{\emphred}[1]{{\bfseries\color{peaking}#1}}
+\newcommand{\emphsea}[1]{{\bfseries\color{teal}#1}}
+\newcommand{\summaryline}[2]{%
+  \par\vfill
+  {\color{hairline}\hrule height .65pt}\vspace{.19cm}
+  \noindent{\small #1}\hfill\mbox{\footnotesize #2}\par
+  \vspace{.10cm}
+}
+\input{figures.tex}
+
+\begin{document}
+\begin{frame}[plain,noframenumbering,label=cover]
+  \titlepage
+\end{frame}
+
+\section[研究背景]{研究背景与议题标注}
+\begin{frame}[t,label=sample]{研究背景}
+  \colorlet{cool}{peaking!78!white}
+  \colorlet{hairline}{peaking!25!white}
+  \setbeamercolor{questionbox}{fg=ink,bg=peaking!6!white}
+  \setbeamercolor{samplebox}{fg=ink,bg=peaking!6!white}
+
+  % 研究问题
+  \vspace{-.09cm}
+  \begin{beamercolorbox}[wd=\linewidth,sep=.14cm]{questionbox}
+    \small
+    \topic{研究问题}\quad
+    公共交通暴力事件中，公众关注的议题与受害者族裔及具体案件有何关联？
+  \end{beamercolorbox}
+
+  \vfill
+  \begin{columns}[T,onlytextwidth]
+
+    % 数据选取
+    \begin{column}{.545\textwidth}
+      \topic{数据选取}
+      \hfill{\scriptsize\jump{cases}{案件名录}}\par
+      \vspace{.06cm}
+      {\color{hairline}\hrule height .6pt}
+      \vspace{.12cm}
+
+      {\small
+        \renewcommand{\arraystretch}{1.05}
+        \begin{tabular}{@{}l@{\hspace{.20cm}}l@{}}
+          \topic{案件}
+            & \textbf{12} 起美国公共交通暴力致死案件，\\
+            & 亚裔、黑人、白人受害者各 4 案。\\
+            & 尽量匹配案发城市与犯罪情境。\\[.10cm]
+          \topic{视频}
+            & \textbf{28} 条 YouTube 英文案情报道，\\
+            & 评论区开放，优先匹配频道与报道内容。\\[.10cm]
+          \topic{发言}
+            & \textbf{37,297} 条非空评论及回复。
+        \end{tabular}\par
+      }
+    \end{column}
+
+    % 议题标注
+    \begin{column}{.415\textwidth}
+      \topic{议题标注}
+      \hfill{\scriptsize\jump{codebook}{标注词典}}\par
+      \vspace{.06cm}
+      {\color{hairline}\hrule height .6pt}
+      \vspace{.12cm}
+
+      {\small
+        使用 LLM 分批标注八项议题，\\[.04cm]
+        允许多个议题同时出现。\\[.04cm]
+        每条发言编码为 $\boldsymbol{Y}\in\{0,1\}^{8}$。\par
+      }
+
+      \vspace{.18cm}
+      \begin{beamercolorbox}[
+        wd=\linewidth,center,sep=.15cm
+      ]{samplebox}
+        {\Large\topic{35,982}}\,
+        {\small 条发言的八项标签均确定}\par
+        \vspace{.04cm}
+        {\footnotesize\color{muted}
+          分析时按议题剔除不确定标签。}
+      \end{beamercolorbox}
+    \end{column}
+
+  \end{columns}
+
+  % 议题平均提及率
+  \vfill
+  \vspace{.12cm}
+  \topic{议题平均提及率}
+  \enspace{\footnotesize\color{muted}案件等权}
+  \par\vspace{.06cm}
+  {\color{hairline}\hrule height .6pt}
+  \vspace{.28cm}
+
+  \mentionrates\par
+  \vfill
+\end{frame}
+
+\section[主成分分析]{视频层主成分分析}
+\begin{frame}[t]{Weighted PCA}
+\begingroup
+\small
+\setlength{\jot}{1pt}
+\vspace{-2pt}
+
+\begin{columns}[T,onlytextwidth]
+
+  % -------------------- Method --------------------
+  \begin{column}{.51\textwidth}
+    \topic{Weighted covariance matrix}\vspace{-2pt}
+    视频级议题提及率矩阵
+    $X\in\mathbb{R}^{28\times 8}$，
+    记案件 $i$ 包含 $m_i$ 条视频。\par
+    \vspace{1pt}
+
+    {\centering
+    \(\displaystyle
+    w_{ij}=\frac{1}{12m_i},\qquad
+    \boldsymbol{\mu}_w=\sum\nolimits_{i,j}w_{ij}\mathbf{x}_{ij}.
+    \)\par}
+    \vspace{1pt}
+
+    {\centering
+    \(\displaystyle
+    S_w=\sum\nolimits_{i,j}w_{ij}
+    (\mathbf{x}_{ij}-\boldsymbol{\mu}_w)
+    (\mathbf{x}_{ij}-\boldsymbol{\mu}_w)^\top.
+    \)\par}
+    \vspace{1pt}
+    \minor{案件等权，案内视频等权。}\par
+
+    \vspace{3pt}
+    \topic{Principal components and scores}\vspace{-2pt}
+
+    {\centering
+    \(\displaystyle
+    \mathbf{a}_1=\arg\max_{\|\mathbf{a}\|_2=1}
+    \mathbf{a}^{\top}S_w\mathbf{a}.
+    \)\par}
+    \vspace{1pt}
+
+    {\centering
+    \(\displaystyle
+    S_w\mathbf{a}_k=\lambda_k\mathbf{a}_k,\qquad
+    z_{ij,k}=\mathbf{a}_k^\top
+    (\mathbf{x}_{ij}-\boldsymbol{\mu}_w).
+    \)\par}
+
+    \vspace{2pt}
+    {\footnotesize
+    Explained variance (PC1--PC2):
+    \(\displaystyle\frac{\lambda_1+\lambda_2}{\operatorname{tr}(S_w)}
+    =\text{\emphred{69.0\%}}.\)\par}
+
+    \vspace{3pt}
+    {\footnotesize
+    PC1：\emphred{执法司法、政治制度}
+    \(\longleftrightarrow\)
+    \emphsea{族裔议题、媒体关注}\par}
+  \end{column}
+
+  % -------------------- Results --------------------
+  \begin{column}{.46\textwidth}
+    \centering
+    \includegraphics[
+      width=\linewidth,
+      height=3.24cm,
+      keepaspectratio
+    ]{weighted_pca_scores.pdf}\par
+    \vspace{1pt}
+    \includegraphics[
+      width=\linewidth,
+      height=3.24cm,
+      keepaspectratio
+    ]{weighted_pca_correlations.pdf}\par
+  \end{column}
+
+\end{columns}
+\endgroup
+\end{frame}
+
+\section[层次聚类]{案件层次聚类}
+% Hierarchical Clustering
+% ============================================================
+\begin{frame}[t]{Hierarchical Clustering}
+\begingroup
+\footnotesize
+\linespread{1}\selectfont
+\setlength{\jot}{1pt}
+\vspace{-5pt}
+
+\begin{columns}[T,onlytextwidth]
+
+% ==================== Left: Method ====================
+\begin{column}{.43\textwidth}
+
+    {\normalsize\bfseries\color{peaking}Case-level Profile\par}\vspace{1pt}
+    {\centering
+    \(X=(\mathbf{x}_1,\ldots,\mathbf{x}_{12})^\top
+    \in\mathbb{R}^{12\times8}.\)\par}
+    \vspace{1pt}
+    {\footnotesize\color{soft}案内发言等权。}\par
+
+    \vspace{3pt}
+    {\normalsize\bfseries\color{peaking}Correlation Distance\par}\vspace{1pt}
+    {\centering
+    \(\displaystyle d_{ij}
+    =1-\operatorname{cor}(\mathbf{x}_i,\mathbf{x}_j).\)\par}
+
+    \vspace{3pt}
+    {\normalsize\bfseries\color{peaking}Average Linkage\par}\vspace{1pt}
+    {\centering
+    \(\displaystyle D(A,B)=
+    \frac{1}{|A||B|}
+    \sum\nolimits_{i\in A}\sum\nolimits_{j\in B}d_{ij}.\)\par}
+    \vspace{2pt}
+    每一步合并：\par
+    {\centering
+    \((A^*,B^*)=\arg\min_{A\ne B}D(A,B).\)\par}
+
+    \vspace{3pt}
+    {\normalsize\bfseries\color{peaking}Sensitivity Analysis\par}\vspace{1pt}
+    {\centering
+    \(\displaystyle
+    \underbrace{3}_{\text{权重}}
+    \times
+    \underbrace{5}_{\text{距离}}
+    \times
+    \underbrace{3}_{\text{连接方式}}
+    =45.\)\par}
+    \vspace{1pt}
+    {\footnotesize\color{soft}完整六类划分仅复现 13 次。}
+
+\end{column}
+
+% ==================== Right: Results ====================
+\begin{column}{.54\textwidth}
+    \centering
+    \includegraphics[
+    width=\linewidth,
+    height=0.47\textheight,
+    keepaspectratio
+]{pic/dendrogram_annotated.pdf}\par
+
+    \vspace{2pt}
+    \raggedright
+    {\normalsize\bfseries\color{peaking}Topic Profiles\par}\vspace{1pt}
+
+    {\centering
+    \footnotesize
+    \setlength{\tabcolsep}{3.3pt}
+    \renewcommand{\arraystretch}{0.95}
+    \begin{tabular}{@{}lcrrrr@{}}
+        \toprule
+        分支 & 复现次数 & 司法 & 政治 & 族裔 & 安全 \\
+        \midrule
+        \textcolor[HTML]{A4481A}{A}
+        & \textcolor[HTML]{A4481A}{\textbf{40/45}}
+        & \textbf{33.7}
+        & \textbf{33.9}
+        & 12.0
+        & 27.2 \\
+        \textcolor[HTML]{006F6C}{B}
+        & \textcolor[HTML]{006F6C}{\textbf{36/45}}
+        & 17.1
+        & 21.9
+        & \textbf{32.9}
+        & 24.9 \\
+        \bottomrule
+    \end{tabular}
+    \par}
+
+    \vspace{1pt}
+    {\footnotesize
+    平均提及率（\%），分支内三案等权。\par}
+
+    \vspace{1pt}
+    两个稳定分支均包含不同族裔的案件。
+
+\end{column}
+\end{columns}
+\endgroup
+\end{frame}
+
+\section[线性混合模型]{多元线性混合模型与组间检验}
+\begin{frame}[t,label=model]{多元线性混合模型}
+  \vspace{.03cm}
+  \topic{问题}\quad 受害者族裔不同，评论区关注的议题是否也有差异？
+  \par\vfill
+  记 $Y_{ijk}\in\{0,1\}^8$ 为案件 $i$、视频 $j$ 下第 $k$ 条发言的标签，$g(i)$ 为受害者族裔组。
+  \par\vspace{.16cm}
+  {\centering\large
+    $\displaystyle
+      \underbrace{Y_{ijk}}_{\text{发言标签}}
+      =\underbrace{\textcolor{peaking}{\beta_{g(i)}}}_{\text{组内平均提及率}}
+      +\underbrace{u_i}_{\text{案件随机截距}}
+      +\underbrace{v_{ij}}_{\text{视频随机截距}}
+      +\underbrace{\varepsilon_{ijk}}_{\text{发言残差}}$\par}
+  \vfill
+  {\small 假设 $u_i\sim \mathcal N_8(0, C)$、$v_{ij}\sim\mathcal N_8(0, V)$ 和发言噪声 $\varepsilon_{ijk}\sim \mathcal N_8(0, E_g)$ 是相互独立的零均值高斯向量。\\
+  其中，案件层协方差 $C$ 为对角阵，视频层 $V$ 和各组发言层 $E_g$ 均为非结构化矩阵。\par}
+  \vfill
+  \topic{各组议题提及率估计 $\hat\beta_g$（\%）}\hfill
+  \betalegend\hfill{\footnotesize\jump{selection}{模型选择与结构}}\par
+  \vspace{.10cm}
+  {\centering\betaheatmap\par}
+  \vfill
+\end{frame}
+
+\begin{frame}[t,label=tests]{族裔组间检验}
+  \setbeamercolor{waldbox}{fg=ink,bg=peaking!6!white}
+  \vspace{-.11cm}
+
+  % 零假设与检验结果
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.65\textwidth}
+      \makebox[6em][l]{\topic{平均提及率}}%
+      $H_{01}\colon\ \beta_1=\beta_2=\beta_3=\mu$\par
+      {\small 三组的八项议题提及率是否逐项相同？\par}
+
+      \vspace{.15cm}
+        \makebox[6em][l]{\topic{相对侧重}}%
+        $H_{02}\colon\ H\beta_1=H\beta_2=H\beta_3$\par
+        {\small
+          取 $H=I_8-\mathbf{1}_8\mathbf{1}_8^\top/8$，
+          比较各组中心化后的议题提及率。\par
+        }
+    \end{column}
+
+    \begin{column}{.30\textwidth}
+      \small
+      \renewcommand{\arraystretch}{1.03}
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr@{}}
+        \toprule
+        检验对象 & $p_{\mathrm{boot}}$\\
+        \midrule
+        平均提及率 & {0.5432}\\
+        相对侧重   & {0.7208}\\
+        \bottomrule
+      \end{tabular*}
+    \end{column}
+  \end{columns}
+
+  % Wald 统计量
+  \vfill
+  \vspace{.08cm}
+  \begin{beamercolorbox}[wd=\linewidth,sep=.10cm]{waldbox}
+    \small
+    \topic{Wald 统计量}\quad
+    $W=(L\hat\beta)^\top
+      \big[L\,\widehat{\mathrm{Var}}(\hat\beta)\,L^\top\big]^{-1}
+      (L\hat\beta)$
+    \hfill{\footnotesize $L$ 将第 1 组分别与第 2、3 组比较。}
+  \end{beamercolorbox}
+
+  % 参数自助法
+  \vfill
+  \topic{参数自助法}
+  \enspace{\small\color{muted}每项检验模拟 $B=9{,}999$ 次}
+  \hfill{\scriptsize\jump{bootstrap}{模拟分布}}\par
+
+  \vspace{.09cm}
+  {\small
+    \topic{1\quad 受限拟合}\quad
+    在各零假设下用 REML 拟合 DU 模型，下标 $0$ 表示受限估计。\par
+
+    \vspace{.08cm}
+    \topic{2\quad 分层模拟}\quad
+    独立抽取案件效应、视频效应和发言残差，保留标签的原始缺失位置。\par
+
+    \vspace{.05cm}
+    {\centering
+      $\displaystyle
+        Y^*_{ijk}=\hat\beta_{0,g(i)}
+        +\underbrace{u_i^*}_{\sim\,\mathcal N_8(0,\hat C_0)}
+        +\underbrace{v_{ij}^*}_{\sim\,\mathcal N_8(0,\hat V_0)}
+        +\underbrace{\varepsilon_{ijk}^*}
+          _{\sim\,\mathcal N_8(0,\hat E_{0,g(i)})}
+      $\par
+    }
+
+    \vspace{.08cm}
+    \topic{3\quad 重新拟合}\quad
+    解除均值约束，用 REML 重拟合 DU 模型，再用同一对比矩阵 $L$ 计算 $W_b^*$。\par
+  }
+
+  % p 值与检验结论
+  \vfill
+  {\small
+    $\displaystyle
+      p_{\mathrm{boot}}=
+      \frac{1+\sum_{b=1}^B
+        \mathbf{1}\{W_b^*\ge W_{\mathrm{obs}}\}}{B+1}
+    $
+    \hfill
+    在 $5\%$ 显著性水平下，两项检验均\topic{未检出组间差异}。\par
+  }
+  \vfill
+\end{frame}
+
+\section[方差分解]{样本方差分解}
+
+\begin{frame}[t,label=variance]{两种权重下的样本方差分解}
+  \setbeamercolor{conclusion}{fg=ink,bg=peaking!6!white}
+  \vspace{-.11cm}
+
+  % ==================== 符号说明 ====================
+  {\small
+    记发言 $r=(i,j,k)$，族裔组 $g=g(i)$。
+    各层均值按 $w_r$ 加权，$n_i$ 为案 $i$ 中标签齐全的发言数。\par
+  }
+
+  \vfill
+
+  % ==================== 方差分解公式 ====================
+  {\centering\small
+    $\displaystyle
+    \underbrace{\textstyle\sum_r w_r\|Y_r-\bar Y\|^2}
+      _{\text{总变异}\,T}
+    =\underbrace{\textstyle\sum_r w_r\|\bar Y_g-\bar Y\|^2}
+      _{\text{族裔组间}\,T_1}
+    +\underbrace{\textstyle\sum_r w_r\|\bar Y_i-\bar Y_g\|^2}
+      _{\text{组内案件间}\,T_2}
+    +\underbrace{\textstyle\sum_r w_r\|\bar Y_{ij}-\bar Y_i\|^2}
+      _{\text{案内视频间}\,T_3}
+    +\underbrace{\textstyle\sum_r w_r\|Y_r-\bar Y_{ij}\|^2}
+      _{\text{视频内发言间}\,T_4}
+    $\par
+  }
+
+  \vfill
+
+  % ==================== 发言层变异 ====================
+  同一视频下的发言差异占总变异的
+  \emphsea{96.37\%（发言等权）}和
+  \emphred{94.07\%（案件等权）}。\par
+
+  \vfill
+
+  % ==================== 图表标题与图例 ====================
+  \topic{其余三层的变异占比}\enspace
+  $\rho_{\ell}=T_{\ell}/T$
+  \hfill
+  {\small
+    \textcolor{teal}{\rule{.36cm}{.17cm}}\,
+    发言等权 $w_r=1/35{,}982$
+    \hfill
+    \textcolor{peaking}{\rule{.36cm}{.17cm}}\,
+    案件等权 $w_r=1/(12n_i)$
+  }\par
+
+  \vspace{.13cm}
+
+  % ==================== 分组条形图 ====================
+  {\centering
+    \begin{tikzpicture}[x=2.04cm,y=-.95cm,inner sep=0pt]
+
+      % 网格线与横轴刻度
+      \foreach \tick in {0,...,5}{
+        \draw[hairline,line width=.4pt]
+          (\tick,-.45) -- (\tick,2.45);
+        \node[font=\footnotesize,text=muted]
+          at (\tick,2.70) {\tick\%};
+      }
+
+      % 变异来源 / 发言等权数值 / 显示值 / 案件等权数值 / 显示值
+      \foreach \layer/\postPct/\postText/\casePct/\caseText
+        [count=\row from 0] in {
+          受害者族裔组间/.76307/0.76/.67256/0.67,
+          同组不同案件间/2.05592/2.06/4.48442/4.48,
+          同案不同视频间/.81586/0.82/.77183/0.77
+        }{
+
+        % 纵轴标签
+        \node[anchor=east] at (-.14,\row) {\layer};
+
+        % 发言等权
+        \fill[teal]
+          (0,{\row-.335}) rectangle (\postPct,{\row-.035});
+
+        % 案件等权
+        \fill[peaking]
+          (0,{\row+.035}) rectangle (\casePct,{\row+.335});
+
+        % 发言等权数值标签
+        \node[
+          anchor=west,
+          font=\small\bfseries,
+          fill=white,
+          inner ysep=.4pt,
+          text=teal
+        ] at ({\postPct+.08},{\row-.185}) {\postText\%};
+
+        % 案件等权数值标签
+        \node[
+          anchor=west,
+          font=\small\bfseries,
+          fill=white,
+          inner ysep=.4pt,
+          text=peaking
+        ] at ({\casePct+.08},{\row+.185}) {\caseText\%};
+      }
+
+    \end{tikzpicture}\par
+  }
+
+  \vfill
+
+  % ==================== 结论 ====================
+  \begin{beamercolorbox}[
+    wd=\linewidth,
+    sep=.14cm,
+    center
+  ]{conclusion}
+    两种权重下，同一族裔组内的案件间变异分别约为组间变异的
+    \emphsea{2.7 倍} 和 \emphred{6.7 倍}。
+  \end{beamercolorbox}
+
+  \vfill
+\end{frame}
+
+% ==================== 附录 ====================
+\appendix
+\addtocounter{part}{-1}
+
+\section[附录]{案件、标注与模型附录}
+\input{appendix.tex}
+
+\end{document}

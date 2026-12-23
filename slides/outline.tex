@@ -1,0 +1,50 @@
+% XeLaTeX
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Noto Serif CJK SC}
+  {\setmainfont{Noto Serif CJK SC}}
+  {\setmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]}
+\XeTeXlinebreaklocale "zh"
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+
+\begin{document}
+
+\section*{1\quad 背景和数据}
+\begin{enumerate}
+  \item 初衷：暴力事件发生后，大家关注什么？受害者族裔不同，讨论的侧重有区别吗？
+  \item 选案：12 起公共交通暴力案件，亚裔、黑人、白人受害者各 4 案，28 条 YouTube 视频。
+  \item 数据：37,297 条发言（含回复）。LLM 分批标注，选取 8 个议题，编码为 0/1，可多选。
+  \item 提一下做过标注稳定性检查。配图待定。
+\end{enumerate}
+
+\section*{2\quad PCA（视频）}
+\begin{enumerate}
+  \item 每个视频算 8 个议题的提及率。案件等权，案内视频等权，做协方差 PCA。
+  \item 前两维解释 69.0\%。PC1 两端：执法司法、政治制度 vs. 族裔议题、媒体关注。
+  \item PC1 得分的变异有 94.0\% 来自案件之间。接下来看看哪些案件聊得像。
+\end{enumerate}
+
+\section*{3\quad Clustering（案件）}
+\begin{enumerate}
+  \item 案内合并发言，用原始八维提及率聚类。相关距离 $1-r$，average linkage。
+  \item 重点讲两支：JV、NT、TB（45 种设定里出现 40 次），MG、RH、TH（36 次）。
+  \item PCA 图和聚类树。
+\end{enumerate}
+
+\section*{4\quad 混合模型（单条发言）}
+\begin{enumerate}
+  \item 同案、同视频的发言有相关性。从 one-way MANOVA 引入案件和视频随机效应。
+  \item 放一行模型：$Y_{ijk}=\beta_{g(i)}+u_i+v_{ij}+\varepsilon_{ijk}$。
+  \item 比较三组的平均提及率和相对侧重。Wald 检验，参数 Bootstrap 算 $p$ 值。
+\end{enumerate}
+
+\section*{5\quad 结果和讨论}
+\begin{enumerate}
+  \item 两项检验均未检出显著差异（$p=0.5432,\ 0.7208$）。每组只有 4 案。
+  \item 样本方差分解（案件等权）：组内案件间占 4.48\%，族裔组间占 0.67\%。
+  \item 局限：选片、频道和案情的影响不好分开。0/1 标签高斯近似。数据量（视频量）比较少。等等
+\end{enumerate}
+
+\end{document}

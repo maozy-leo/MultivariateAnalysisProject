@@ -67,7 +67,7 @@ SS & 110 & $-48288.76$ & 96797.51 & 77.74 \\
 \end{tabular*}
 \end{dataTable}
 
-\lead{模型选择}DU 的 $\mathrm{AIC}_R$ 最低，比次优的 DD 低 12.71。后续检验采用 DU。
+\lead{模型选择}DU 的 $\mathrm{AIC}_R$ 最低，比次优的 DD 低 12.71。Wald 检验采用 DU。
 该模型允许各议题的案件方差不同，案件层跨议题协方差为零，视频层保留议题之间的相关性。
 
 \newpage
@@ -82,7 +82,7 @@ SS & 110 & $-48288.76$ & 96797.51 & 77.74 \\
  W=(L\hat\beta)^\top(L\widehat K_\beta L^\top)^{-1}(L\hat\beta),
  \qquad \mathrm{df}=\operatorname{rank}(L).
 \]
-平均提及率检验有 $2\times 8=16$ 个独立对比。每组中心化后保留 7 个独立的议题对比，相对侧重检验有 $2\times 7=14$ 个自由度。每项检验均用 9,999 次参数自助模拟计算 $p$ 值。
+两项检验分别有 $2\times 8=16$ 和 $2\times 7=14$ 个独立对比。各用 9,999 次参数自助模拟近似计算 $p$ 值。
 
 \begin{dataTable}
 表 2\quad 组间 Wald 检验\par\smallskip
@@ -95,7 +95,9 @@ $H_{02}$ 相对侧重 & 11.9651 & 14 & 7,207 & 0.7208 \\
 \bottomrule
 \end{tabular*}
 \end{dataTable}
-在 $5\%$ 水平上，两项检验均未检出组间差异。每组仅有 4 起案件，结果仍不能排除总体中存在差异的可能。
+在 $5\%$ 水平上，两项 Wald 检验均未检出组间差异。
+
+\lead{配对符号翻转检验}按案件代码将 12 案配成 6 个跨组案件对。对两项检验，均有 56 种符号组合使统计量达到或超过观测值，故 $p$ 值均为 $56/64=0.8750$。结果随配对方式而变，不能据此认定三组相同。配对规则与检验条件见附录~\ref{sec:flip}。
 
 \section{样本方差分解}
 使用 35,982 条标签齐全的评论，分别按评论等权和案件等权分解样本变异。表 3 中每个矩阵的迹是八个议题在相应层次上的加权离差平方和，占比为该层的迹除以总迹。四个层次的变异之和等于样本总变异。
@@ -171,7 +173,57 @@ $Y_{ijk}^*=\hat\beta_{0,g(i)}+u_i^*+v_{ij}^*+\varepsilon_{ijk}^*$ 生成连续�
  p_1=\frac{5{,}431+1}{10{,}000}=0.5432,\qquad
  p_2=\frac{7{,}207+1}{10{,}000}=0.7208.
 \]
-脚本默认校验样本和拟合结果后，读取已保存的模拟统计量重新计数。
+模拟固定 DU 结构，以估计值代替未知协方差，因此只提供近似校准。
+
+\clearpage
+\section{配对符号翻转检验（Sign-flip test）}\label{sec:flip}
+
+\lead{案件提及率}对每个议题，先在每条视频内用该项标签已知的发言计算提及率，再将同案视频等权平均，得到案件 $i$ 的八维向量 $X_i$。检验 $H_{01}$ 时取 $Z_i=X_i$，检验 $H_{02}$ 时取 $Z_i=HX_i$。两项补充检验均无需估计协方差或选择模型。
+
+\lead{配对规则}在各组内按案件代码升序排列。依表 4 的行序，每次从两组各取前两起尚未使用的案件，按顺序配对。每案只用一次，配对只依据组别和代码。
+
+\begin{dataTable}
+表 4\quad 按案件代码确定的六个跨组案件对\par\smallskip
+\begin{tabular*}{0.82\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+组别（左组、右组） & 第一对 & 第二对 \\
+\midrule
+亚裔、黑人 & CW--JN & JL--NW \\
+亚裔、白人 & MG--IZ & TH--JV \\
+黑人、白人 & RH--NT & TB--RY \\
+\bottomrule
+\end{tabular*}
+\end{dataTable}
+
+\lead{检验统计量}对第 $k$ 对案件 $(i_k,j_k)$，令 $D_k=Z_{i_k}-Z_{j_k}$。若组 $g$ 在该对中位于左侧，令 $a_{kg}=1$，位于右侧取 $-1$，未参与取 $0$。每次将同一对的八个分量一起乘以 $s_k\in\{-1,1\}$。将各组的差向量分别加总，再将三组的向量长度平方相加，
+\[
+ T(s)=\sum_{g=1}^3\left\|\sum_{k=1}^6 a_{kg}s_kD_k\right\|_2^2,\qquad
+ p_{\rm flip}=\frac{1}{64}\sum_{s\in\{-1,1\}^6}
+ \mathbf{1}\{T(s)\ge T(\one)\}.
+\]
+全正号对应观测统计量 $T(\one)$。枚举已包括观测组合，计数时保留所有并列值。
+
+\begin{dataTable}
+表 5\quad 固定配对的符号翻转检验\par\smallskip
+\begin{tabular*}{0.92\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+零假设 & $T(\one)$ & 达到或超过观测值的组合数 & $p_{\rm flip}$ \\
+\midrule
+$H_{01}$ 平均提及率 & 0.525224 & 56 / 64 & 0.8750 \\
+$H_{02}$ 相对侧重 & 0.504306 & 56 / 64 & 0.8750 \\
+\bottomrule
+\end{tabular*}
+\end{dataTable}
+
+\lead{有限样本保证}在相应零假设下，若六个差向量独立且各自关于零中心对称，则对任意符号组合都有
+$(D_1,\ldots,D_6)\overset{d}{=}(s_1D_1,\ldots,s_6D_6)$。
+固定视频样本量和缺失位置时，高斯工作模型下的 $D_k$ 都是零均值高斯向量。六对案件互不重叠，故各 $D_k$ 独立，协方差可以不同。实际标签为二元变量，仅凭均值相等无法保证中心对称。
+
+在上述条件和固定配对下，等概率抽取一种符号组合所得的统计量与观测统计量同分布。由于 $T(s)=T(-s)$，最小可能的 $p$ 值为 $2/64$。在名义水平 $5\%$ 下，至多有两种符号组合会导致拒绝，故每项检验的第一类错误率至多为 $3.125\%$。
+
+\lead{配对敏感性}每组从 4 案中选 2 案与其中一组配对，另 2 案与余下一组配对。每两组之间各有两种对应方式，共有 $\binom{4}{2}^3(2!)^3=1{,}728$ 种配对。两项检验的 $p$ 值中位数分别为 $0.75000$ 和 $0.71875$，分别有 25 种和 19 种配对得到 $p\leq 0.05$。这些方案重复使用同一批案件，只用于检查敏感性，不能挑选最小的 $p$ 值作推断。
+
+{\footnotesize\noindent 方法参考\quad \href{https://ivancanay.com/papers/randomization-tests-symmetry-2017.pdf}{Canay, Romano \& Shaikh (2017). Randomization Tests Under an Approximate Symmetry Assumption. \textit{Econometrica}, 85(3), 1013--1030.}\par}
 
 \clearpage
 \section{方差分解的权重}

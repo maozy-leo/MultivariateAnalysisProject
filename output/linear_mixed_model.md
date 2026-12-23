@@ -31,8 +31,8 @@ counts the free covariance parameters.
 | US    |                   145 |   -48249.68 | 96789.36 | 69.59 |
 | SS    |                   110 |   -48288.76 | 96797.51 | 77.74 |
 
-**We select DU for subsequent analyses.** Its AIC is 12.71 points below
-the next best model, DD. DU uses a diagonal case covariance and an
+**We select DU for the Wald tests.** Its AIC is 12.71 points below the
+next best model, DD. DU uses a diagonal case covariance and an
 unstructured video covariance.
 
 ## Wald tests under DU
@@ -71,7 +71,70 @@ $$
 | Centered profiles | 11.9651 |  14 |        7207 |      0.7208 |
 
 At the 5% level, neither test detected a group difference in the 12
-cases.
+cases. The bootstrap keeps DU fixed and uses estimated null covariances,
+so its calibration is approximate.
+
+## Supplementary paired sign-flip tests
+
+For each topic, we average the known labels within each video, then give
+each video in a case equal weight. This yields an eight-dimensional
+vector $X_i$ for case $i$. We use $Z_i=X_i$ for $H_{01}$ and $Z_i=HX_i$
+for $H_{02}$. Neither test uses the covariance estimates or the AIC
+ranking.
+
+We sort case codes within groups 1 (Asian), 2 (Black) and 3 (White). In
+the order 1--2, 1--3, 2--3, we pair the first two unused cases in each
+group in order. This rule uses no topic rates. Each case appears once.
+
+| Groups | Pair 1 | Pair 2 |
+|:-------|:-------|:-------|
+| 1--2   | CW-JN  | JL-NW  |
+| 1--3   | MG-IZ  | TH-JV  |
+| 2--3   | RH-NT  | TB-RY  |
+
+For pair $k=(i_k,j_k)$, let $D_k=Z_{i_k}-Z_{j_k}$ and let
+$a_{kg}=\mathbf{1}\{g(i_k)=g\}-\mathbf{1}\{g(j_k)=g\}$. Each difference
+contributes to its two groups with opposite signs. We flip the entire
+vector together and sum the squared lengths of the three group totals.
+
+$$
+T(s)=\sum_{g=1}^3\left\|\sum_{k=1}^6 a_{kg}s_kD_k\right\|_2^2,\qquad
+p_{\mathrm{flip}}=\frac{1}{64}\sum_{s\in\{-1,1\}^6}
+\mathbf{1}\{T(s)\geq T(\mathbf{1})\}.
+$$
+
+The count includes the observed sign pattern and all ties. For a fixed
+matching, independent differences symmetric about zero are invariant
+under these 64 sign changes. Under the relevant null, the Gaussian
+working model with fixed video sizes and label masks implies this
+symmetry even when case covariances differ. Under this invariance, each
+test controls its finite-sample Type I error at the nominal level, as in
+[Canay, Romano and Shaikh
+(2017)](https://ivancanay.com/papers/randomization-tests-symmetry-2017.pdf).
+Equality of means alone does not imply symmetry for binary labels.
+
+| Test              | Observed T | At least as large | Patterns | Sign-flip p |
+|:------------------|-----------:|------------------:|---------:|:------------|
+| Mean rates        |   0.525224 |                56 |       64 | 0.8750      |
+| Centered profiles |   0.504306 |                56 |       64 | 0.8750      |
+
+Neither test rejects at 5% with the case-code matching. Since
+$T(s)=T(-s)$, the smallest possible $p$ is $2/64=0.03125$. At 5%, at
+most two of the 64 patterns can lead to rejection, so the Type I error
+for each test is at most 3.125% under the stated assumptions.
+
+### Sensitivity to matching
+
+There are $\binom{4}{2}^3(2!)^3=1{,}728$ matchings. Each group splits
+its four cases between its two partner groups, then each pair of groups
+can match the assigned cases in two ways. We enumerate all matchings to
+describe sensitivity. They reuse the same 12 cases. Neither the minimum
+nor the median is a combined test $p$-value.
+
+| Test              | Matchings | Minimum p | Median p | Maximum p | Count with p ≤ 0.05 |
+|:----------------|---------:|---------:|--------:|---------:|-----------------:|
+| Mean rates        |      1728 |   0.03125 |  0.75000 |         1 |                  25 |
+| Centered profiles |      1728 |   0.03125 |  0.71875 |         1 |                  19 |
 
 ## Exact sample variance decomposition
 

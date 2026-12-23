@@ -1,0 +1,3 @@
+"hypothesis","T_obs","patterns","exceed","p_flip","matchings","min_p","median_p","max_p","n_le_05"
+"means",0.525223947858958,64,56,0.875,1728,0.03125,0.75,1,25
+"profile",0.504306409804493,64,56,0.875,1728,0.03125,0.71875,1,19

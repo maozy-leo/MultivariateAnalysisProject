@@ -40,10 +40,11 @@ status <- system2(python, c("-B", shQuote(c(reader, project, input))),
                   stdout = file.path(work, "sample.log"))
 if (status != 0) stop("Could not read the sample. Check PYTHON and NumPy.")
 rows <- as.matrix(read.table(input, colClasses = "integer"))
+case_codes <- readLines(file.path(work, "input.cases"), encoding = "UTF-8")
 stopifnot(nrow(rows) == 37297L, sum(rows[, -(1:3)] >= 0) == 297018L)
 ```
 
-```{r helpers, ref.label=c("reml-functions", "bootstrap-functions"), include=FALSE}
+```{r helpers, ref.label=c("reml-functions", "bootstrap-functions", "sign-flip-functions"), include=FALSE}
 ```
 
 We compare eight discussion topics across three victim groups in 12 public
@@ -84,7 +85,7 @@ knitr::kable(
 )
 ```
 
-**We select DU for subsequent analyses.** Its AIC is
+**We select DU for the Wald tests.** Its AIC is
 `r sprintf("%.2f", results$delta_AIC[2])` points below the next best model,
 `r results$model[2]`. DU uses a diagonal case covariance and an unstructured
 video covariance.
@@ -159,6 +160,85 @@ knitr::kable(
 ```
 
 At the 5% level, neither test detected a group difference in the 12 cases.
+The bootstrap keeps DU fixed and uses estimated null covariances, so its
+calibration is approximate.
+
+## Supplementary paired sign-flip tests
+
+For each topic, we average the known labels within each video, then give
+each video in a case equal weight. This yields an eight-dimensional vector
+$X_i$ for case $i$. We use $Z_i=X_i$ for $H_{01}$ and $Z_i=HX_i$ for
+$H_{02}$. Neither test uses the covariance estimates or the AIC ranking.
+
+We sort case codes within groups 1 (Asian), 2 (Black) and 3 (White).
+In the order 1–2, 1–3, 2–3, we pair the first two unused cases in each
+group in order. This rule uses no topic rates. Each case appears once.
+
+```{r sign-flip-tests, echo=FALSE}
+cases <- sign_flip_cases(rows, case_codes)
+matchings <- case_matchings(cases$group)
+flips <- evaluate_matchings(cases, matchings)
+flip_results <- flips$summary
+knitr::kable(
+    data.frame(comparison = c("1–2", "1–3", "2–3"),
+               first = flips$pair_names[1, c(1, 3, 5)],
+               second = flips$pair_names[1, c(2, 4, 6)]),
+    col.names = c("Groups", "Pair 1", "Pair 2"), row.names = FALSE, format = "pipe"
+)
+```
+
+For pair $k=(i_k,j_k)$, let $D_k=Z_{i_k}-Z_{j_k}$ and let
+$a_{kg}=\mathbf{1}\{g(i_k)=g\}-\mathbf{1}\{g(j_k)=g\}$. Each difference
+contributes to its two groups with opposite signs. We flip the entire
+vector together and sum the squared lengths of the three group totals.
+
+$$
+T(s)=\sum_{g=1}^3\left\|\sum_{k=1}^6 a_{kg}s_kD_k\right\|_2^2,\qquad
+p_{\mathrm{flip}}=\frac{1}{64}\sum_{s\in\{-1,1\}^6}
+\mathbf{1}\{T(s)\geq T(\mathbf{1})\}.
+$$
+
+The count includes the observed sign pattern and all ties. For a fixed
+matching, independent differences symmetric about zero are invariant under
+these 64 sign changes. Under the relevant null, the Gaussian working model
+with fixed video sizes and label masks implies this symmetry even when case
+covariances differ. Under this invariance, each test controls its finite-sample
+Type I error at the nominal level, as in
+[Canay, Romano and Shaikh (2017)](https://ivancanay.com/papers/randomization-tests-symmetry-2017.pdf).
+Equality of means alone does not imply symmetry for binary labels.
+
+```{r sign-flip-table, echo=FALSE}
+flip_names <- c("Mean rates", "Centered profiles")
+knitr::kable(
+    data.frame(test = flip_names, flip_results[c("T_obs", "exceed", "patterns")],
+               p = sprintf("%.4f", flip_results$p_flip)),
+    col.names = c("Test", "Observed T", "At least as large", "Patterns", "Sign-flip p"),
+    digits = 6, row.names = FALSE, format = "pipe"
+)
+```
+
+Neither test rejects at 5% with the case-code matching. Since $T(s)=T(-s)$,
+the smallest possible $p$ is $2/64=0.03125$. At 5%, at most two of the
+64 patterns can lead to rejection, so the Type I error for each test is
+at most 3.125% under the stated assumptions.
+
+### Sensitivity to matching
+
+There are $\binom{4}{2}^3(2!)^3=1{,}728$ matchings. Each group splits
+its four cases between its two partner groups, then each pair of groups
+can match the assigned cases in two ways. We enumerate all matchings to
+describe sensitivity. They reuse the same 12 cases. Neither the minimum
+nor the median is a combined test $p$-value.
+
+```{r sign-flip-sensitivity, echo=FALSE}
+knitr::kable(
+    data.frame(test = flip_names, flip_results[c("matchings", "min_p", "median_p",
+                                                "max_p", "n_le_05")]),
+    col.names = c("Test", "Matchings", "Minimum p", "Median p", "Maximum p",
+                  "Count with p ≤ 0.05"),
+    digits = 5, row.names = FALSE, format = "pipe"
+)
+```
 
 ## Exact sample variance decomposition
 
@@ -255,6 +335,8 @@ and `r sprintf("%.2f%%", 100 * case_share(case_trace))` with equal case weights.
 ```{r export-results, include=FALSE}
 write.csv(results, file.path(tables, "comparison.csv"), row.names = FALSE)
 write.csv(wald_results, file.path(tables, "du_wald.csv"), row.names = FALSE)
+write.csv(flip_results, file.path(tables, "sign_flip.csv"), row.names = FALSE)
+write.csv(flips$details, file.path(tables, "sign_flip_matchings.csv"), row.names = FALSE)
 write.csv(variance, file.path(tables, "variance.csv"), row.names = FALSE)
 ```
 
@@ -603,6 +685,97 @@ simulate_wald <- function(gd, nulls, tests, B, workers) {
 }
 ```
 
+```{r sign-flip-functions, include=FALSE, eval=FALSE}
+# The reader assigns zero-based case IDs in case-code order. Keep all
+# partially observed comments and use a separate denominator per topic.
+sign_flip_cases <- function(rows, codes) {
+    video <- rows[, 3] + 1L
+    case <- rows[, 2] + 1L
+    group <- rows[, 1] + 1L
+    video_case <- case[match(seq_len(max(video)), video)]
+    case_group <- group[match(seq_along(codes), case)]
+    stopifnot(length(codes) == 12L, !anyDuplicated(codes), !is.unsorted(codes),
+              all(video_case[video] == case), all(case_group[case] == group),
+              identical(tabulate(case_group, nbins = 3L), rep(4L, 3)))
+
+    y <- rows[, -(1:3), drop = FALSE]
+    known <- rowsum(1L * (y >= 0), video)
+    if (any(known == 0L)) stop("Every video must have known labels for each topic.")
+    video_rates <- rowsum(1L * (y == 1L), video) / known
+    rates <- rowsum(video_rates, video_case) / tabulate(video_case)
+    dimnames(rates) <- list(codes, topics)
+    list(rates = rates, group = case_group)
+}
+
+# Each matching has two 1-2 pairs, two 1-3 pairs and two 2-3 pairs.
+# Row one of the grid gives the case-code rule, before inspecting any rates.
+case_matchings <- function(group) {
+    partitions <- lapply(split(seq_along(group), group), function(ids) {
+        t(combn(ids, 2, function(first) c(first, setdiff(ids, first))))
+    })
+    reverse <- c(FALSE, TRUE)
+    grid <- expand.grid(a = 1:6, b = 1:6, c = 1:6, ab = reverse, ac = reverse, bc = reverse)
+    orient <- function(ids, swap) if (swap) rev(ids) else ids
+    lapply(seq_len(nrow(grid)), function(i) {
+        choice <- grid[i, ]
+        a <- partitions[[1]][choice$a, ]
+        b <- partitions[[2]][choice$b, ]
+        c_ids <- partitions[[3]][choice$c, ]
+        left <- c(a, b[3:4])
+        right <- c(orient(b[1:2], choice$ab), orient(c_ids[1:2], choice$ac),
+                   orient(c_ids[3:4], choice$bc))
+        stopifnot(identical(sort(c(left, right)), 1:12), all(group[left] < group[right]))
+        cbind(left, right)
+    })
+}
+
+# Differences are [6 pairs, 8 topics]. The Gram matrix evaluates the
+# squared norm of the three signed group totals for all 64 patterns at once.
+sign_flip_test <- function(differences, incidence, signs) {
+    kernel <- tcrossprod(incidence) * tcrossprod(differences)
+    scores <- rowSums((signs %*% kernel) * signs)
+    observed <- sum(crossprod(incidence, differences)^2)
+    # Count numerical ties conservatively, including the global sign reversal.
+    stopifnot(abs(scores[1] - observed) < 1e-12)
+    c(T_obs = observed, exceed = sum(scores >= observed - 1e-12))
+}
+
+evaluate_matchings <- function(cases, matchings) {
+    signs <- as.matrix(expand.grid(rep(list(c(1, -1)), 6)))
+    codes <- rownames(cases$rates)
+    pair_names <- t(vapply(matchings, function(pairs) {
+        paste(codes[pairs[, 1]], codes[pairs[, 2]], sep = "-")
+    }, character(6)))
+    colnames(pair_names) <- c("g12_1", "g12_2", "g13_1", "g13_2", "g23_1", "g23_2")
+    stopifnot(nrow(pair_names) == 1728L, !anyDuplicated(pair_names), all(signs[1, ] == 1))
+
+    membership <- diag(3)[cases$group, ]
+    run <- function(z) {
+        stats <- vapply(matchings, function(pairs) {
+            i <- pairs[, 1]
+            j <- pairs[, 2]
+            incidence <- membership[i, ] - membership[j, ]
+            sign_flip_test(z[i, ] - z[j, ], incidence, signs)
+        }, c(T_obs = 0, exceed = 0))
+        stopifnot(all(stats["exceed", ] %% 2 == 0), all(stats["exceed", ] >= 2))
+        data.frame(T_obs = stats["T_obs", ], exceed = stats["exceed", ],
+                   p_flip = stats["exceed", ] / nrow(signs))
+    }
+    results <- list(means = run(cases$rates),
+                    profile = run(cases$rates - rowMeans(cases$rates)))
+    summary <- do.call(rbind, lapply(names(results), function(test) {
+        r <- results[[test]]
+        data.frame(hypothesis = test, T_obs = r$T_obs[1], patterns = nrow(signs),
+                   exceed = r$exceed[1], p_flip = r$p_flip[1], matchings = nrow(r),
+                   min_p = min(r$p_flip), median_p = median(r$p_flip),
+                   max_p = max(r$p_flip), n_le_05 = sum(r$p_flip <= 0.05))
+    }))
+    details <- data.frame(code_order = seq_len(nrow(pair_names)) == 1L, pair_names,
+                          p_means = results$means$p_flip, p_profile = results$profile$p_flip)
+    list(summary = summary, details = details, pair_names = pair_names)
+}
+```
+
 ```{cat read-labels, include=FALSE, eval=FALSE}
 """Read the SQLite and NumPy inputs without modifying the project data."""
 
@@ -665,14 +838,14 @@ def load_rows(project: Path) -> dict[CommentKey, Membership]:
     return rows
 
 
-def match_topics(project: Path) -> Sample:
+def match_topics(project: Path) -> tuple[Sample, list[str]]:
     """Join the eight topic labels by video and comment, keeping partial rows.
 
     Args:
         project: Project root containing the source database and label archive.
 
     Returns:
-        Int32 observations [posts, 3 IDs + 8 topics].
+        Int32 observations [posts, 3 IDs + 8 topics] and case codes by case ID.
         Missing components remain -1. Thread and reply status only order the rows.
     """
     rows = load_rows(project)
@@ -712,10 +885,13 @@ def match_topics(project: Path) -> Sample:
         f"{len(ordered)} posts ({replies} replies)"
     )
     print(f"Unknown components: {np.count_nonzero(topics == -1)}")
-    return np.delete(ordered, [3, 4], axis=1)
+    return np.delete(ordered, [3, 4], axis=1), cases
 
 
 if __name__ == "__main__":
     project_path, destination = map(Path, sys.argv[1:])
-    np.savetxt(destination, match_topics(project_path), fmt="%d")
+    sample, case_codes = match_topics(project_path)
+    np.savetxt(destination, sample, fmt="%d")
+    case_index = destination.with_suffix(".cases")
+    case_index.write_text("\n".join(case_codes) + "\n", encoding="utf-8")
 ```
