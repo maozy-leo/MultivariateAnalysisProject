@@ -2,9 +2,7 @@
 
 应用多元统计分析课程项目。受害者族裔不同，评论中各议题的提及率是否有差异？同一族裔组内的案件之间又相差多少？
 
-[期末汇报](slides/slides.pdf) · [幻灯片源码包](slides/slide-source.zip) · [课程报告](report/report.pdf) · [报告源码](report/report.tex)
-
-[混合模型报告与方法附录](output/pdf/linear_mixed_model.pdf) · [英文分析结果](output/linear_mixed_model.md) · [R Markdown 源文件](analysis/linear_mixed_model.Rmd)
+[期末汇报](slides/slides.pdf) · [混合模型报告与方法附录](output/pdf/linear_mixed_model.pdf) · [英文分析结果](output/linear_mixed_model.md) · [R Markdown 源文件](analysis/linear_mixed_model.Rmd)
 
 ## 样本与结果
 
@@ -45,19 +43,17 @@ rmarkdown::render(
 | [du_bootstrap.rds](output/tables/du_bootstrap.rds) | 两列模拟统计量及核对样本和模型所需的信息 |
 | [variance.csv](output/tables/variance.csv) | 两种权重下的样本离差矩阵迹和百分比 |
 
-## 编译期末汇报与课程报告
+## 编译期末汇报
 
-[幻灯片](slides/slides.tex)和[课程报告](report/report.tex)均使用 XeLaTeX。解压幻灯片源码包后，以 `slides.tex` 为主文件。在项目根目录可用以下命令更新两份 PDF，编译中间文件保留在 `work/` 下。
+在项目根目录运行以下命令，用 XeLaTeX 编译[幻灯片源码](slides/slides.tex)并更新 `slides/slides.pdf`。编译中间文件保留在 `work/build/slides/` 下。
 
 ```sh
-for name in slides report; do
-    (
-        cd "$name" &&
-        latexmk -norc -xelatex -no-shell-escape -halt-on-error \
-            -outdir="../work/build/$name" "$name.tex" &&
-        cp "../work/build/$name/$name.pdf" .
-    ) || break
-done
+(
+    cd slides &&
+    latexmk -norc -xelatex -no-shell-escape -halt-on-error \
+        -outdir=../work/build/slides slides.tex &&
+    cp ../work/build/slides/slides.pdf .
+)
 ```
 
 ## 单独编译混合模型报告
