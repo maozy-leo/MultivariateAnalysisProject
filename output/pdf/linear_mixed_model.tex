@@ -44,6 +44,8 @@ u_i&\sim\N_8(0,C),\qquad v_{ij}\sim\N_8(0,V),\qquad
 $\beta_g$ 是该组八个议题的平均提及率。案件和案内视频各有一个八维随机截距。
 不同层次的随机项相互独立，同层不同单位间也独立。$C,V$ 由三组共用，评论层的三个 $E_g$ 各为非结构化矩阵。拟合时保留部分标注的发言，共使用 297,018 个已知标签。
 
+不同案件的发言协方差为零。同案不同视频下的发言共享案件效应，协方差为 $C$。同一视频下的不同发言还共享视频效应，协方差为 $C+V$。单条发言的协方差为 $C+V+E_{g(i)}$。
+
 \section{协方差结构选择}
 两个字母依次表示案件层和视频层结构。球形（S）、对角（D）、非结构化（U）矩阵分别有 1、8、36 个自由参数。用 \texttt{lme4} 的模块化接口做限制最大似然估计（REML）。
 九个模型使用相同的观测和固定效应，以 $\mathrm{AIC}_R=-2\ell_R+2K$ 排序，$K$ 仅计协方差参数。
@@ -72,7 +74,7 @@ SS & 110 & $-48288.76$ & 96797.51 & 77.74 \\
 
 \newpage
 \section{组间差异检验}
-在 DU 模型下，第一项检验比较各组的八个平均提及率。第二项检验先减去每组八项提及率的平均值，允许各组整体水平不同，比较议题的相对侧重。令 $H=I_8-\one\one^\top/8$，
+在 DU 模型下，第一项检验比较三组的八项平均提及率。第二项检验比较议题轮廓是否平行，先减去每组八项提及率的平均值，再比较相对侧重。令 $H=I_8-\one\one^\top/8$，
 \[
  H_{01}\colon\ \beta_1=\beta_2=\beta_3,\qquad
  H_{02}\colon\ H\beta_1=H\beta_2=H\beta_3.
@@ -82,7 +84,7 @@ SS & 110 & $-48288.76$ & 96797.51 & 77.74 \\
  W=(L\hat\beta)^\top(L\widehat K_\beta L^\top)^{-1}(L\hat\beta),
  \qquad \mathrm{df}=\operatorname{rank}(L).
 \]
-两项检验分别有 $2\times 8=16$ 和 $2\times 7=14$ 个独立对比。各用 9,999 次参数自助模拟近似计算 $p$ 值。
+两项检验分别有 16 和 14 个独立对比，推导见附录~\ref{sec:wald}。各用 9,999 次参数自助模拟估计 $p$ 值。
 
 \begin{dataTable}
 表 2\quad 组间 Wald 检验\par\smallskip
@@ -270,5 +272,42 @@ $m_{r0},\ldots,m_{r4}$。令 $d_{r\ell}=m_{r\ell}-m_{r,\ell-1}$。表 3 的四�
  q=\frac{\tr(S_2)}{\tr(S_1)+\tr(S_2)} .
 \]
 $\rho_\ell$ 衡量该层占全部变异的比例，$q$ 只比较案件与族裔两项。案件等权时，案件占总变异的 $4.48\%$，在案件与族裔两项之和中占 $86.96\%$。
+
+\clearpage
+\section{Wald 统计量与组间对比}\label{sec:wald}
+\subsection{从边际协方差到广义最小二乘}
+将三个组均值按亚裔、黑人、白人的顺序堆为 $\beta\in\mathbb R^{24}$，将可判定标签堆为 $y$。$X$、$Z_c$、$Z_v$ 分别记录每个观测分量对应的组均值、案件效应和视频效应。记堆叠后的随机项 $u,v,\varepsilon$ 的协方差为 $G_c,G_v,R$。由各层独立性，
+\[
+ y=X\beta+Z_cu+Z_vv+\varepsilon,\qquad
+ \Omega=\operatorname{Cov}(y)=Z_cG_cZ_c^\top+Z_vG_vZ_v^\top+R.
+\]
+给定正定的 $\Omega$，最小化 $(y-X\beta)^\top\Omega^{-1}(y-X\beta)$，得到
+\[
+ \hat\beta=K_\beta X^\top\Omega^{-1}y,\qquad
+ K_\beta=(X^\top\Omega^{-1}X)^{-1}=\operatorname{Cov}(\hat\beta).
+\]
+在高斯模型和 $H_0\colon L\beta=0$ 下，$L\hat\beta\sim\N(0,LK_\beta L^\top)$。若 $L$ 有 $r$ 行且满行秩，将该向量白化后，$r$ 个分量是独立标准正态变量。它们的平方和为
+\[
+ W=(L\hat\beta)^\top(LK_\beta L^\top)^{-1}(L\hat\beta)\sim\chi^2_r.
+\]
+这个分布结论以 $\Omega$ 已知为前提。表 2 使用完整 DU 模型的 REML 估计代入 $\hat\beta$ 和 $K_\beta$，并按附录 B 的步骤模拟零分布。
+
+\subsection{均值相等与轮廓平行}
+第一组分别与第二、三组作差。检验平均提及率时保留八个分量。检验轮廓平行时，每组允许存在一个对所有议题相同的偏移量，故可用第八项作参照，取 $Q=[I_7\;\;-\one_7]$。两项检验的对比矩阵为
+\[
+ L_1=\begin{pmatrix}I_8&-I_8&0\\I_8&0&-I_8\end{pmatrix}
+ \in\mathbb R^{16\times24},\qquad
+ L_2=\begin{pmatrix}Q&-Q&0\\Q&0&-Q\end{pmatrix}
+ \in\mathbb R^{14\times24}.
+\]
+$Q$ 与中心化矩阵 $H$ 的零空间都是全一向量张成的直线，故 $L_2\beta=0$ 等价于 $H_{02}$。程序使用同一行空间的 Helmert 标准正交基。换基相当于将 $L$ 左乘可逆矩阵 $A$，对比向量变为 $AL\hat\beta$，协方差变为 $A(LK_\beta L^\top)A^\top$，代入二次型后 $A$ 与其逆相消。
+
+\subsection{与单因素多元方差分析的关系}
+设 $N$ 个独立观测分属 $g$ 组，各组共用同一协方差矩阵。记第 $h$ 组的样本量为 $n_h$，组均值与总均值之差为 $d_h$，组间和组内离差矩阵分别为 $B=\sum_h n_h d_hd_h^\top$ 和 $W_{\rm in}$。用可逆的合并估计 $S_p=W_{\rm in}/(N-g)$ 衡量各组均值与共同均值的差距，均值相等检验的统计量为
+\[
+ W=\sum_{h=1}^g n_h d_h^\top S_p^{-1}d_h
+ =\tr(BS_p^{-1})=(N-g)\tr(BW_{\rm in}^{-1}).
+\]
+两组时，上式即两样本 Hotelling $T^2$。本研究的同案发言共享随机效应，组间比较使用混合模型给出的均值估计协方差。
 
 \end{document}

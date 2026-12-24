@@ -202,3 +202,140 @@
   \summaryline{按上述配对，两项检验均未在 $5\%$ 水平上检出族裔组间差异。}
     {\backto{tests}{组间检验}}
 \end{frame}
+
+% ============================================================
+% Appendix: Derivation of the Wald Statistic
+% ============================================================
+
+\begin{frame}[t,label=wald]{附录 F\quad Wald Statistic}
+\begingroup
+\footnotesize
+\linespread{1}\selectfont
+\setlength{\jot}{2pt}
+\vspace{-5pt}
+
+\begin{columns}[T,onlytextwidth]
+
+% ==================== Left: Derivation ====================
+
+\begin{column}{.51\textwidth}
+
+    {\small\topic{Marginal Model}}\par
+    \vspace{2pt}
+    {\centering
+    \(\displaystyle y=X\beta+Z_cu+Z_vv+\varepsilon,\)\par
+    \vspace{1pt}
+    \(\displaystyle
+    \Omega=Z_cG_cZ_c^\top+Z_vG_vZ_v^\top+R.
+    \)\par}
+
+    \vspace{4pt}
+    {\small\topic{Generalized Least Squares}}\par
+    \vspace{2pt}
+    {\centering
+    \(\displaystyle
+    \hat{\beta}=(X^\top\Omega^{-1}X)^{-1}
+    X^\top\Omega^{-1}y,
+    \)\par
+    \vspace{1pt}
+    \(\displaystyle
+    K=\operatorname{Cov}(\hat{\beta})
+    =(X^\top\Omega^{-1}X)^{-1}.
+    \)\par}
+
+    \vspace{4pt}
+    {\small\topic{Wald Test}}\par
+    \vspace{1pt}
+    在 $H_0:L\beta=0$ 下，
+    \(\displaystyle L\hat{\beta}\sim\mathcal{N}(0,LKL^\top).\)\par
+    \vspace{2pt}
+    {\centering
+    \(\displaystyle
+    W=(L\hat{\beta})^\top
+    (LKL^\top)^{-1}
+    (L\hat{\beta})\sim\chi^2_r,
+    \)\par}
+
+    其中 $r=\operatorname{rank}(L)$。\par
+    \vspace{2pt}
+    \minor{实际采用 REML 估计 $\Omega$，
+    并通过 Parametric Bootstrap 校准零分布。}
+
+\end{column}
+
+% ==================== Right: Contrast Matrices ====================
+
+\begin{column}{.46\textwidth}
+
+    {\small\topic{Contrast Matrices}}\par
+    \vspace{2pt}
+
+    \emphred{Mean Equality}\par
+    \vspace{1pt}
+    {\centering
+    \(\displaystyle
+    L_1=
+    \begin{pmatrix}
+        I_8 & -I_8 & 0\\
+        I_8 & 0 & -I_8
+    \end{pmatrix}.
+    \)\par
+    \vspace{1pt}
+    \(\displaystyle
+    L_1\in\mathbb{R}^{16\times24},
+    \qquad \operatorname{rank}(L_1)=16.
+    \)\par}
+
+    \vspace{5pt}
+    \emphred{Profile Parallelism}\par
+    \vspace{1pt}
+    {\centering
+    \(\displaystyle
+    Q=\begin{pmatrix}
+        I_7 & -\mathbf{1}_7
+    \end{pmatrix},
+    \quad
+    L_2=
+    \begin{pmatrix}
+        Q & -Q & 0\\
+        Q & 0 & -Q
+    \end{pmatrix}.
+    \)\par
+    \vspace{1pt}
+    \(\displaystyle
+    L_2\in\mathbb{R}^{14\times24},
+    \qquad \operatorname{rank}(L_2)=14.
+    \)\par}
+
+    \vspace{3pt}
+    \minor{使用满行秩的对比矩阵，
+    保证 $LKL^\top$ 可逆。}
+
+\end{column}
+
+\end{columns}
+
+\vspace{4pt}
+
+% ==================== Classical MANOVA ====================
+
+{\color{hairline}\hrule height .6pt}
+\vspace{3pt}
+
+{\small\topic{Connection to Classical MANOVA}}\par
+\vspace{1pt}
+
+在独立、共同协方差的 One-way MANOVA 下，\quad
+\(\displaystyle
+W=(N-g)\operatorname{tr}(BW_{\mathrm{in}}^{-1}),
+\qquad
+g=2\ \Longrightarrow\ W=T^2.
+\)\par
+
+\vspace{1pt}
+$B,W_{\mathrm{in}}$ 分别为组间、组内 SSCP 矩阵。
+\hfill
+\backto{tests}{组间检验}\par
+
+\endgroup
+\end{frame}

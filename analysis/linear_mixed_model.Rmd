@@ -59,7 +59,11 @@ $Y_{ijk}=\beta_{g(i)}+u_i+v_{ij}+\varepsilon_{ijk}$.
 Case and video random intercepts have covariances $C$ and $V$. Residuals
 have a separate unstructured covariance $E_g$ in each group. The Gaussian
 working model treats these random terms as independent across units and levels.
-We use the known components of each response, including partially labeled comments.
+Two comments from different cases have zero covariance. Two distinct comments
+share $C$ if they are on different videos of the same case and $C+V$ if they
+are on the same video. Each comment has covariance $C+V+E_{g(i)}$.
+We retain all observed components, including those of partially labeled comments.
+
 The two letters identify the case and video covariance structures, respectively.
 S denotes spherical, D diagonal and U unstructured. We use
 $\mathrm{AIC}_R = -2\ell_R + 2K$, where $K$ counts the free covariance parameters.
@@ -96,20 +100,41 @@ Let $\beta_g$ contain the eight mean topic mention rates for victim group $g$.
 The matrix $H=I_8-\mathbf{1}\mathbf{1}^{\top}/8$ subtracts each group's average
 across topics.
 
-- **Mean rates** $H_{01}\colon \beta_1=\beta_2=\beta_3$.
-- **Centered profiles** $H_{02}\colon H\beta_1=H\beta_2=H\beta_3$.
+- **Mean equality** $H_{01}\colon \beta_1=\beta_2=\beta_3$.
+- **Profile parallelism** $H_{02}\colon H\beta_1=H\beta_2=H\beta_3$.
+  This allows a common shift across all eight topics in each group,
+  $\beta_g=\mu+\alpha_g\mathbf{1}_8$ with $\alpha_1=0$.
 
-Stack the three vectors in $\beta$. For each null, let $L$ contain independent
-contrasts comparing group 1 with groups 2 and 3. With
-$\widehat V=\widehat{\mathrm{Var}}(\hat\beta)$ from the full DU fit,
+Stack the three group means in $\beta$. Compare group 1 with groups 2 and 3
+using $G=\left(\begin{smallmatrix}1&-1&0\\1&0&-1\end{smallmatrix}\right)$.
+The two nulls are $L\beta=0$ with
 
 $$
-W=(L\hat\beta)^\top(L\widehat V L^\top)^{-1}(L\hat\beta),
-\qquad \mathrm{df}=\mathrm{rank}(L).
+L_1=G\otimes I_8,\qquad L_2=G\otimes Q,\qquad
+Q=[I_7\;\;-\mathbf{1}_7].
 $$
 
-Centering leaves seven independent topic contrasts per group comparison,
-so the degrees of freedom fall from $2\times8=16$ to $2\times7=14$.
+Subtracting the eighth topic from each of the first seven gives the same
+contrast space as centering. The code uses orthonormal Helmert contrasts
+for that space. This change of basis leaves the Wald statistic unchanged.
+The two matrices have ranks 16 and 14.
+
+Let $y$, $X$ and $\Omega$ denote the observed responses, their design matrix
+and their marginal covariance. For known $\Omega$, generalized least squares gives
+
+$$
+K_\beta=(X^\top\Omega^{-1}X)^{-1},\qquad
+\hat\beta=K_\beta X^\top\Omega^{-1}y.
+$$
+
+Under the Gaussian null, $L\hat\beta$ has mean zero and covariance
+$LK_\beta L^\top$, so its squared Mahalanobis distance follows
+$\chi^2_{\operatorname{rank}(L)}$ when $\Omega$ is known. We estimate
+$\Omega$ by REML in the full DU model and use the plug-in statistic
+
+$$
+W=(L\hat\beta)^\top(L\widehat K_\beta L^\top)^{-1}(L\hat\beta).
+$$
 
 For each null, we simulated $B=9{,}999$ Gaussian samples from its constrained
 REML fit, preserving the case and video structure and missing labels. We

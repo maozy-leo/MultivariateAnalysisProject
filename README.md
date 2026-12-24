@@ -2,13 +2,22 @@
 
 应用多元统计分析课程项目。受害者族裔不同，评论中各议题的提及率是否有差异？同一族裔组内的案件之间又相差多少？
 
-[中文报告与方法附录](output/pdf/linear_mixed_model.pdf) · [英文分析结果](output/linear_mixed_model.md) · [R Markdown 源文件](analysis/linear_mixed_model.Rmd)
+[期末汇报](slides/slides.pdf) · [幻灯片源码包](slides/slide-source.zip) · [课程报告](report/report.pdf) · [报告源码](report/report.tex)
+
+[混合模型报告与方法附录](output/pdf/linear_mixed_model.pdf) · [英文分析结果](output/linear_mixed_model.md) · [R Markdown 源文件](analysis/linear_mixed_model.Rmd)
 
 ## 样本与结果
 
 - **模型选择**　12 起公共交通案件涉及 28 条案情调查视频。亚裔、黑人和白人受害者各 4 案。将 23,644 条非空顶层评论与 13,653 条回复同等纳入，保留 297,018 个已知议题标签。用 `lme4` 拟合九种协方差结构，限制 AIC 最低的 DU 模型采用对角案件协方差、非结构化视频协方差和各族裔组独立估计的非结构化评论协方差。
-- **族裔组间差异**　基于 DU 的两项 Wald 检验均未在 5% 水平上检出组间差异。平均提及率和中心化议题侧重的参数自助法 $p$ 值分别为 0.5432 和 0.7208。每组仅 4 案，未检出差异不能证明三组相同。
+- **族裔组间差异**　第一项 Wald 检验比较三组的八项平均提及率是否逐项相同。第二项检验比较议题轮廓是否平行，允许各组的提及率整体升高或降低。每项用 9,999 次参数自助模拟校准，均未在 5% 水平上拒绝零假设。每组仅 4 案，未检出差异不能证明三组相同。
 - **样本变异**　35,982 条评论的八项标签全部已知。评论等权和案件等权时，案件间差异分别占总变异的 2.06% 和 4.48%。若仅比较组内案件间与族裔组间两项，案件份额分别为 72.93% 和 86.96%。每个族裔组均有 4 案，案件等权自然保证族裔等权。该分解是样本描述，不对份额做显著性检验。
+
+| 检验对象 | 对比矩阵的秩 | Wald 统计量 | 参数自助法 $p$ 值 |
+|---|---:|---:|---:|
+| 平均提及率相等（Mean Equality） | 16 | 17.77 | 0.5432 |
+| 议题轮廓平行（Profile Parallelism） | 14 | 11.97 | 0.7208 |
+
+[幻灯片附录 F](slides/appendix.tex) 用第八项议题作参照，分别计算前七项与它的差。R 脚本使用同一对比空间的 Helmert 标准正交基。两种写法得到相同的 Wald 统计量和 $p$ 值。
 
 ## 复现分析
 
@@ -36,7 +45,22 @@ rmarkdown::render(
 | [du_bootstrap.rds](output/tables/du_bootstrap.rds) | 两列模拟统计量及核对样本和模型所需的信息 |
 | [variance.csv](output/tables/variance.csv) | 两种权重下的样本离差矩阵迹和百分比 |
 
-## 单独编译中文报告
+## 编译期末汇报与课程报告
+
+[幻灯片](slides/slides.tex)和[课程报告](report/report.tex)均使用 XeLaTeX。解压幻灯片源码包后，以 `slides.tex` 为主文件。在项目根目录可用以下命令更新两份 PDF，编译中间文件保留在 `work/` 下。
+
+```sh
+for name in slides report; do
+    (
+        cd "$name" &&
+        latexmk -norc -xelatex -no-shell-escape -halt-on-error \
+            -outdir="../work/build/$name" "$name.tex" &&
+        cp "../work/build/$name/$name.pdf" .
+    ) || break
+done
+```
+
+## 单独编译混合模型报告
 
 [LaTeX 源文件](output/pdf/linear_mixed_model.tex)包含正文、结果表和方法附录，可直接用 LuaLaTeX 编译，需要 ctex 和 Fandol 字体。报告中的数值独立保存在源文件中。如果重新分析后数值有变，需同步修改正文与表格。在项目根目录运行以下命令，编译中间文件保留在项目外。
 

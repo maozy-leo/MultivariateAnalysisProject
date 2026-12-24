@@ -349,119 +349,253 @@
 \end{frame}
 
 \section[线性混合模型]{多元线性混合模型与组间检验}
-\begin{frame}[t,label=model]{多元线性混合模型}
-  \vspace{.03cm}
-  \topic{问题}\quad 受害者族裔不同，评论区关注的议题是否也有差异？
-  \par\vfill
-  记 $Y_{ijk}\in\{0,1\}^8$ 为案件 $i$、视频 $j$ 下第 $k$ 条发言的标签，$g(i)$ 为受害者族裔组。
-  \par\vspace{.16cm}
-  {\centering\large
-    $\displaystyle
-      \underbrace{Y_{ijk}}_{\text{发言标签}}
-      =\underbrace{\textcolor{peaking}{\beta_{g(i)}}}_{\text{组内平均提及率}}
-      +\underbrace{u_i}_{\text{案件随机截距}}
-      +\underbrace{v_{ij}}_{\text{视频随机截距}}
-      +\underbrace{\varepsilon_{ijk}}_{\text{发言残差}}$\par}
-  \vfill
-  {\small 假设 $u_i\sim \mathcal N_8(0, C)$、$v_{ij}\sim\mathcal N_8(0, V)$ 和发言噪声 $\varepsilon_{ijk}\sim \mathcal N_8(0, E_g)$ 是相互独立的零均值高斯向量。\\
-  其中，案件层协方差 $C$ 为对角阵，视频层 $V$ 和各组发言层 $E_g$ 均为非结构化矩阵。\par}
-  \vfill
-  \topic{各组议题提及率估计 $\hat\beta_g$（\%）}\hfill
-  \betalegend\hfill{\footnotesize\jump{selection}{模型选择与结构}}\par
-  \vspace{.10cm}
-  {\centering\betaheatmap\par}
-  \vfill
+% ============================================================
+% Multivariate Linear Mixed Model
+% ============================================================
+
+\begin{frame}[t,label=model]{Multivariate Linear Mixed Model}
+\begingroup
+\small
+\linespread{1}\selectfont
+\setlength{\jot}{1pt}
+\vspace{-5pt}
+
+% ==================== Model ====================
+
+\noindent\topic{问题}\quad
+受害者族裔不同，评论区关注的议题是否也有差异？\par
+\vspace{0pt}
+
+记 $Y_{ijk}\in\{0,1\}^{8}$ 为案件 $i$、
+视频 $j$ 下第 $k$ 条发言的标签，
+$g(i)$ 为受害者族裔组。\par
+
+\vspace{1pt}
+
+{\centering\small
+\(\displaystyle
+\underbrace{Y_{ijk}}_{\text{发言标签}}
+=
+\underbrace{\textcolor{peaking}{\beta_{g(i)}}}_{\text{族裔组均值}}
++
+\underbrace{u_i}_{\text{案件随机截距}}
++
+\underbrace{v_{ij}}_{\text{视频随机截距}}
++
+\underbrace{\varepsilon_{ijk}}_{\text{发言残差}}.
+\)\par}
+
+\vspace{8pt}
+
+% ==================== Model Assumptions ====================
+
+\begin{columns}[T,onlytextwidth]
+
+    \begin{column}{.43\textwidth}
+        \footnotesize
+        {\small\topic{Gaussian Working Model}}\par
+        \vspace{0pt}
+
+        {\centering
+        \(\displaystyle
+        \begin{gathered}
+            u_i\sim\mathcal N_8(0,C),
+            \quad v_{ij}\sim\mathcal N_8(0,V),\\
+            \varepsilon_{ijk}\sim\mathcal N_8(0,E_{g(i)}).
+        \end{gathered}
+        \)\par}
+
+        \vspace{0pt}
+        各随机项相互独立，采用 REML 估计。\par
+
+        \vspace{1pt}
+        {\small\topic{Covariance Selection}}\par
+        \vspace{1pt}
+        $C$ 为对角阵，
+        $V,E_g$ 为非结构化矩阵。
+    \end{column}
+
+    \begin{column}{.55\textwidth}
+        \footnotesize
+        {\small\topic{Covariance Structure}}\par
+        \vspace{0pt}
+
+        {\centering
+        \(\displaystyle
+        \operatorname{Cov}(Y_{ijk},Y_{i'j'k'})
+        =
+        \begin{cases}
+            0, & \text{不同案件},\\
+            C, & \text{同案不同视频},\\
+            C+V, & \text{同视频不同发言},\\
+            C+V+E_{g(i)}, & \text{同一条发言}.
+        \end{cases}
+        \)\par}
+    \end{column}
+
+\end{columns}
+
+\vspace{3pt}
+
+% ==================== Estimated Group Means ====================
+
+\noindent
+\topic{各组议题提及率估计 $\hat{\beta}_g$（\%）}
+\hfill
+\betalegend
+\hfill
+{\footnotesize\jump{selection}{模型选择与结构}}\par
+
+\vspace{0pt}
+
+{\centering
+\resizebox{.96\linewidth}{!}{\betaheatmap}\par}
+
+\endgroup
 \end{frame}
 
-\begin{frame}[t,label=tests]{族裔组间检验}
-  \setbeamercolor{waldbox}{fg=ink,bg=peaking!6!white}
-  \vspace{-.11cm}
+% ============================================================
+% Hypothesis Testing
+% ============================================================
 
-  % 零假设与检验结果
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{.65\textwidth}
-      \makebox[6em][l]{\topic{平均提及率}}%
-      $H_{01}\colon\ \beta_1=\beta_2=\beta_3=\mu$\par
-      {\small 三组的八项议题提及率是否逐项相同？\par}
+\begin{frame}[t,label=tests]{Hypothesis Testing}
+\begingroup
+\footnotesize
+\linespread{1}\selectfont
+\setlength{\jot}{1pt}
+\vspace{-8pt}
 
-      \vspace{.15cm}
-        \makebox[6em][l]{\topic{相对侧重}}%
-        $H_{02}\colon\ H\beta_1=H\beta_2=H\beta_3$\par
-        {\small
-          取 $H=I_8-\mathbf{1}_8\mathbf{1}_8^\top/8$，
-          比较各组中心化后的议题提及率。\par
-        }
-    \end{column}
+\begin{columns}[T,onlytextwidth]
 
-    \begin{column}{.30\textwidth}
-      \small
-      \renewcommand{\arraystretch}{1.03}
-      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr@{}}
-        \toprule
-        检验对象 & $p_{\mathrm{boot}}$\\
-        \midrule
-        平均提及率 & {0.5432}\\
-        相对侧重   & {0.7208}\\
-        \bottomrule
-      \end{tabular*}
-    \end{column}
-  \end{columns}
+% ==================== Left: Hypotheses ====================
 
-  % Wald 统计量
-  \vfill
-  \vspace{.08cm}
-  \begin{beamercolorbox}[wd=\linewidth,sep=.10cm]{waldbox}
-    \small
-    \topic{Wald 统计量}\quad
-    $W=(L\hat\beta)^\top
-      \big[L\,\widehat{\mathrm{Var}}(\hat\beta)\,L^\top\big]^{-1}
-      (L\hat\beta)$
-    \hfill{\footnotesize $L$ 将第 1 组分别与第 2、3 组比较。}
-  \end{beamercolorbox}
+\begin{column}{.42\textwidth}
 
-  % 参数自助法
-  \vfill
-  \topic{参数自助法}
-  \enspace{\small\color{muted}每项检验模拟 $B=9{,}999$ 次}
-  \hfill{\scriptsize\jump{bootstrap}{模拟分布}}\par
-
-  \vspace{.09cm}
-  {\small
-    \topic{1\quad 受限拟合}\quad
-    在各零假设下用 REML 拟合 DU 模型，下标 $0$ 表示受限估计。\par
-
-    \vspace{.08cm}
-    \topic{2\quad 分层模拟}\quad
-    独立抽取案件效应、视频效应和发言残差，保留标签的原始缺失位置。\par
-
-    \vspace{.05cm}
+    {\small\topic{Mean Equality}}\par
+    \vspace{1pt}
     {\centering
-      $\displaystyle
-        Y^*_{ijk}=\hat\beta_{0,g(i)}
-        +\underbrace{u_i^*}_{\sim\,\mathcal N_8(0,\hat C_0)}
-        +\underbrace{v_{ij}^*}_{\sim\,\mathcal N_8(0,\hat V_0)}
-        +\underbrace{\varepsilon_{ijk}^*}
-          _{\sim\,\mathcal N_8(0,\hat E_{0,g(i)})}
-      $\par
-    }
+    \(\displaystyle
+    H_{01}:\quad\beta_1=\beta_2=\beta_3.
+    \)\par}
 
-    \vspace{.08cm}
-    \topic{3\quad 重新拟合}\quad
-    解除均值约束，用 REML 重拟合 DU 模型，再用同一对比矩阵 $L$ 计算 $W_b^*$。\par
-  }
+    \vspace{3pt}
+    {\small\topic{Profile Parallelism}}\par
+    \vspace{1pt}
+    {\centering
+    \(\displaystyle
+    H_{02}:\quad H\beta_1=H\beta_2=H\beta_3,
+    \)\par
+    \vspace{1pt}
+    \(\displaystyle
+    H=I_8-\frac{1}{8}\mathbf{1}_8\mathbf{1}_8^\top.
+    \)\par}
 
-  % p 值与检验结论
-  \vfill
-  {\small
-    $\displaystyle
-      p_{\mathrm{boot}}=
-      \frac{1+\sum_{b=1}^B
-        \mathbf{1}\{W_b^*\ge W_{\mathrm{obs}}\}}{B+1}
-    $
+    \vspace{1pt}
+    （等价于
+    $\beta_g=\mu+\alpha_g\mathbf{1}_8,\quad g=1,2,3$。）\par
+
+    \vspace{3pt}
+    {\small\topic{Wald Statistic}}\par
+    \vspace{1pt}
+    {\centering
+    \(\displaystyle
+    H_0:L\beta=0,\qquad
+    \beta=(\beta_1^\top,\beta_2^\top,\beta_3^\top)^\top.
+    \)\par
+    \vspace{1pt}
+    \(\displaystyle
+    W=(L\hat{\beta})^\top
+    (L\hat{K}L^\top)^{-1}
+    (L\hat{\beta}),
+    \)\par}
+    \vspace{1pt}
+    其中
+    $\hat{K}=\widehat{\operatorname{Cov}}(\hat{\beta})$。
+
+\end{column}
+
+% ==================== Right: Bootstrap ====================
+
+\begin{column}{.56\textwidth}
+
+    {\small\topic{Parametric Bootstrap}}
     \hfill
-    在 $5\%$ 显著性水平下，两项检验均\topic{未检出组间差异}。\par
-  }
-  \vfill
+    {\scriptsize\jump{bootstrap}{模拟分布}}\par
+
+    \vspace{1pt}
+    \textbf{1. Restricted Estimation}\par
+    在零假设下拟合 DU 模型，得到受限参数估计
+    $\hat{\theta}_0$。\par
+
+    \vspace{3pt}
+    \textbf{2. Parametric Simulation}\par
+    根据受限模型生成样本，\\
+    保留原有层级结构与标签缺失位置。\par
+
+    \vspace{1pt}
+    {\centering
+    \(\displaystyle
+    Y_{ijk}^{*}
+    =
+    \hat{\beta}_{0,g(i)}
+    +u_i^*+v_{ij}^*+\varepsilon_{ijk}^*.
+    \)\par}
+
+    \vspace{3pt}
+    \textbf{3. Bootstrap Statistic}\par
+    对模拟样本重新拟合 DU 模型，\\
+    计算相同的 Wald 统计量 $W_b^*$。\par
+
+    \vspace{1pt}
+    {\centering
+    \(\displaystyle
+    p_{\mathrm{boot}}
+    =
+    \frac{
+        1+\sum_{b=1}^{B}
+        \mathbf{1}\{W_b^*\geq W_{\mathrm{obs}}\}
+    }{B+1},
+    \quad B=9{,}999.
+    \)\par}
+
+\end{column}
+
+\end{columns}
+
+\vspace{1pt}
+
+% ==================== Results ====================
+
+{\small\topic{Test Results}}\hfill
+在 $5\%$ 显著性水平下，两项检验均
+\emphred{未拒绝零假设}。\par
+\vspace{1pt}
+
+{\centering
+\footnotesize
+\renewcommand{\arraystretch}{0.94}
+\begin{tabular*}{0.94\linewidth}{
+    @{\extracolsep{\fill}}lrrr@{}
+}
+    \toprule
+    Hypothesis
+    & $\operatorname{rank}(L)$
+    & $W_{\mathrm{obs}}$
+    & $p_{\mathrm{boot}}$\\
+    \midrule
+    Mean Equality
+    & 16
+    & 17.77
+    & 0.5432\\
+    Profile Parallelism
+    & 14
+    & 11.97
+    & 0.7208\\
+    \bottomrule
+\end{tabular*}
+\par}
+
+\endgroup
 \end{frame}
 
 \section[方差分解]{样本方差分解}
